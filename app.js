@@ -1198,7 +1198,7 @@
   // =====================================================================
   // core: route geometry, vehicle, grades, alerts, fuel, accidents
   // =====================================================================
-  const APP_VERSION = "4.72.0";
+  const APP_VERSION = "4.73.0";
   const PREVIEW = !!window.RT_PREVIEW; // web preview inside claude.ai: no GPS, no install
   const $ = id => document.getElementById(id);
 
