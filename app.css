@@ -1,0 +1,836 @@
+/* Chakra Petch and IBM Plex Sans Thai, SIL Open Font License 1.1 (see fonts/OFL-*.txt) */
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-display: swap; font-weight: 500; src: url(fonts/chakra-petch-thai-500-normal.woff2) format("woff2"); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-display: swap; font-weight: 600; src: url(fonts/chakra-petch-thai-600-normal.woff2) format("woff2"); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-display: swap; font-weight: 700; src: url(fonts/chakra-petch-thai-700-normal.woff2) format("woff2"); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-display: swap; font-weight: 500; src: url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-display: swap; font-weight: 600; src: url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-display: swap; font-weight: 700; src: url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-style: normal; font-display: swap; font-weight: 400; src: url(fonts/ibm-plex-sans-thai-thai-400-normal.woff2) format("woff2"); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-style: normal; font-display: swap; font-weight: 500; src: url(fonts/ibm-plex-sans-thai-thai-500-normal.woff2) format("woff2"); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-style: normal; font-display: swap; font-weight: 600; src: url(fonts/ibm-plex-sans-thai-thai-600-normal.woff2) format("woff2"); unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-style: normal; font-display: swap; font-weight: 400; src: url(fonts/ibm-plex-sans-thai-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-style: normal; font-display: swap; font-weight: 500; src: url(fonts/ibm-plex-sans-thai-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-style: normal; font-display: swap; font-weight: 600; src: url(fonts/ibm-plex-sans-thai-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* รู้ทาง: the interface borrows Thai highway signs drivers already read at a glance:
+   yellow warning panels, red-ring speed signs, white supplementary plates, blue distance signs, white km posts.
+   Night is dark (negative polarity); day is light; both switch by time of day. */
+:root {
+  --bg: #101418; --surface: #191e24; --surface-2: #222830; --line: #2e353e;
+  --fg: #eef1f4; --muted: #9aa4ae;
+  --sign-yellow: #ffc20e; --sign-red: #d4261c; --sign-blue: #1b4f9c; --sign-green: #127a4a; --sign-white: #f7f7f2; --ink: #121417;
+  --ok: #4cc38a; --warn: #f2b01e; --danger: #ff5d50; --link: #8db4d9;
+  --font-display: "Chakra Petch", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, system-ui, sans-serif;
+  --r: 14px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --bg: #eef0f2; --surface: #ffffff; --surface-2: #f3f5f7; --line: #d9dee3; --fg: #14181c; --muted: #5b6570; --ok: #1f8a5b; --warn: #a86f00; --danger: #c9302a; --link: #1b4f9c; color-scheme: light; }
+}
+:root[data-theme="light"] { --bg: #eef0f2; --surface: #ffffff; --surface-2: #f3f5f7; --line: #d9dee3; --fg: #14181c; --muted: #5b6570; --ok: #1f8a5b; --warn: #a86f00; --danger: #c9302a; --link: #1b4f9c; color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding: 0 max(14px, env(safe-area-inset-right, 0px)) calc(86px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;
+}
+body.sheet-open { overflow: hidden; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.25; font-weight: 600; }
+h2 { font-size: 19px; }
+p { margin: 0; }
+a { color: var(--link); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--sign-yellow); outline-offset: 2px; }
+svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+.note { font-size: 14px; color: var(--muted); }
+.err { font-size: 14px; color: var(--danger); }
+.center { text-align: center; }
+.danger { color: var(--danger); }
+.warnline { color: var(--warn); font-weight: 600; }
+.wrap { max-width: 760px; margin: 0 auto; padding-top: 10px; }
+.tab { display: flex; flex-direction: column; gap: 14px; }
+h2, h3 { scroll-margin-top: calc(70px + env(safe-area-inset-top, 0px)); }
+
+/* app bar */
+.appbar {
+  position: sticky; top: 0; z-index: 15; background: var(--bg); border-bottom: 1px solid var(--line);
+  margin: 0 calc(-1 * max(14px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(14px, env(safe-area-inset-left, 0px)));
+  padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px));
+}
+.appbar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: #101418; }
+.appbar-in { max-width: 760px; margin: 0 auto; min-height: 54px; display: flex; align-items: center; gap: 10px; }
+.logo { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+.shield { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #fff; background: var(--sign-blue); border: 2px solid #fff; outline: 1px solid var(--sign-blue); border-radius: 5px 5px 12px 12px; padding: 0 7px 2px; }
+.rt { font-family: var(--font-display); font-weight: 600; font-size: 15.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iconbtn { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; }
+.iconbtn svg { width: 22px; height: 22px; }
+
+/* buttons */
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px 14px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
+.btn.big { min-height: 58px; font-size: 18px; }
+.btn.wide { width: 100%; }
+.btn svg { width: 20px; height: 20px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; font-size: inherit; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 6px 16px; min-height: 44px; font-size: 15.5px; }
+.pill[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+.seg2 { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; flex: 1; }
+.seg2 button { border: 0; background: transparent; border-radius: 9px; min-height: 46px; font-size: 16.5px; font-weight: 600; color: var(--muted); }
+.seg2 button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+/* ---------- road view ---------- */
+.stage { position: relative; height: clamp(440px, 64svh, 680px); margin: 0 calc(-1 * max(14px, env(safe-area-inset-left, 0px))); overflow: hidden; background: #0b1017; touch-action: none; }
+@media (min-width: 790px) { .stage { margin: 0; border-radius: var(--r); } }
+.stage canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+body.driving { padding-bottom: 0; overflow: hidden; }
+body.driving .appbar, body.driving .tabbar, body.driving .below { display: none !important; }
+body.driving .stage { position: fixed; inset: 0; height: auto; margin: 0; border-radius: 0; z-index: 30; }
+
+/* warning panel at the top: the colour of the matching road sign */
+.banner {
+  position: absolute; left: 10px; right: 10px; top: calc(10px + var(--top-inset, 0px)); z-index: 2;
+  display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left;
+  border: 0; border-radius: 14px; padding: 10px 14px 10px 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  background: var(--sign-blue); color: #fff; outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -6px;
+}
+body.driving .banner { --top-inset: env(safe-area-inset-top, 0px); }
+.banner[data-level="warn"] { background: var(--sign-yellow); color: var(--ink); outline-color: rgba(18, 20, 23, 0.85); }
+.banner[data-level="danger"] { background: var(--sign-red); color: #fff; }
+.banner[data-level="ok"] { background: var(--sign-green); }
+.b-icon { width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; position: relative; }
+.b-icon::before { content: ""; position: absolute; width: 36px; height: 36px; transform: rotate(45deg); border-radius: 5px; border: 3px solid currentColor; }
+.banner[data-level="ok"] .b-icon::before, .banner[data-level="info"] .b-icon::before { transform: none; width: 44px; height: 44px; border-radius: 10px; }
+.b-icon svg { width: 26px; height: 26px; position: relative; stroke-width: 2.4; }
+.b-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.b-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 5.6vw, 26px); line-height: 1.15; }
+.b-sub { font-size: 15.5px; line-height: 1.35; }
+.b-when { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin-right: 4px; }
+.banner.tappable .b-title::after { content: " ›"; opacity: 0.6; }
+
+/* km post and fuel range under the panel */
+.chips { position: absolute; left: 12px; right: 12px; top: calc(108px + var(--top-inset, 0px)); z-index: 2; display: flex; align-items: flex-start; gap: 8px; pointer-events: none; }
+body.driving .chips, body.driving .gpstag { --top-inset: env(safe-area-inset-top, 0px); }
+.kmpost { pointer-events: auto; background: var(--sign-white); color: var(--ink); border-radius: 12px 12px 4px 4px; padding: 4px 10px 7px; line-height: 1.05; box-shadow: inset 0 -5px 0 var(--sign-blue), 0 3px 10px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; align-items: flex-start; }
+.kmpost > small { font-family: var(--font-display); font-weight: 600; font-size: 12px; color: var(--sign-blue); }
+.kmline { display: flex; align-items: baseline; gap: 4px; }
+.kmline small { font-size: 13px; }
+/* (v4.58) the district under the km: one line, cut with … where it is long */
+.kmpost > small.kmamp { font-family: var(--font-display); font-weight: 600; font-size: 13px; color: var(--ink); margin-top: 1px; max-width: min(46vw, 190px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage.offroute .kmamp { display: none; }
+.kmpost b { font-family: var(--font-display); font-size: 22px; }
+.gradechip { pointer-events: auto; align-self: center; font-family: var(--font-display); font-weight: 700; font-size: 16px; background: rgba(14, 17, 21, 0.82); color: #fff; border-radius: 99px; padding: 4px 11px; }
+.gradechip.steep { background: var(--sign-red); }
+.fuelchip { pointer-events: auto; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: rgba(14, 17, 21, 0.85); color: #fff; border: 0; border-radius: 99px; padding: 6px 13px; min-height: 40px; font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+.fuelchip svg { width: 18px; height: 18px; }
+.fuelchip[data-lvl="warn"] { background: var(--sign-yellow); color: var(--ink); }
+.fuelchip[data-lvl="danger"] { background: var(--sign-red); }
+
+/* round buttons on the right */
+.fabs { position: absolute; right: 12px; top: 46%; transform: translateY(-50%); z-index: 2; display: flex; flex-direction: column; gap: 10px; }
+.fab { width: 56px; height: 56px; border-radius: 50%; border: 0; background: rgba(14, 17, 21, 0.85); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+.fab svg { width: 26px; height: 26px; }
+.fab.help { flex-direction: column; gap: 0; font-family: var(--font-body); font-size: 11px; font-weight: 600; line-height: 1.1; }
+.fab.help svg { width: 22px; height: 22px; }
+/* breakdown sheet */
+.hotline { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+.hotline svg { width: 22px; height: 22px; flex: none; }
+.hotline b { font-family: var(--font-display); }
+#sheetBody h3 { margin: 4px 0 -6px; font-size: 16px; font-weight: 600; }
+.fab.help { color: var(--sign-yellow); }
+.loc-card { background: var(--sign-blue); color: #fff; border-radius: 14px; outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -5px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.loc-card .note { color: #dbe5f3; }
+.loc-km { font-family: var(--font-display); font-size: 24px; font-weight: 700; }
+.loc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.loc-actions .btn { background: #fff; color: var(--ink); border: 0; }
+.sos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sos a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); color: var(--fg); text-decoration: none; font-weight: 600; }
+.sos a b { font-family: var(--font-display); font-size: 20px; }
+.mechlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.mech { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 0; border-top: 1px solid var(--line); align-items: center; }
+.mech:first-child { border-top: 0; }
+.mech .mt { display: flex; flex-direction: column; min-width: 0; }
+.mech .mt b { font-weight: 600; }
+.mech .mt small { color: var(--muted); font-size: 13px; }
+.mech .ma { display: flex; gap: 6px; }
+.mech .ma a { min-width: 52px; min-height: 48px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 600; font-size: 14px; padding: 0 10px; border: 1px solid var(--line); color: var(--fg); background: var(--surface-2); }
+.mech .ma a.call { background: var(--sign-green); border-color: var(--sign-green); color: #fff; }
+.mtype { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 5px; padding: 0 6px; margin-right: 6px; background: var(--sign-blue); color: #fff; vertical-align: 1px; }
+.mtype.tyre { background: #444c55; } .mtype.tow { background: var(--sign-red); } .mtype.car { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.fab[aria-pressed="true"] { background: var(--sign-yellow); color: var(--ink); }
+
+/* speed sign, low-gear plate and current speed, bottom left */
+.cluster { position: absolute; left: 12px; bottom: calc(var(--dock-h) + 12px); z-index: 2; display: flex; align-items: flex-end; gap: 10px; }
+.signcol { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.recsign { width: 88px; height: 88px; border-radius: 50%; background: #fff; border: 10px solid var(--sign-red); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+.recsign b { color: #111; font-family: var(--font-display); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.recsign.range b { font-size: 23px; }
+.gearplate { background: var(--sign-white); color: var(--ink); border: 2px solid var(--ink); outline: 2px solid var(--sign-white); font-family: var(--font-display); font-weight: 700; font-size: 17px; border-radius: 6px; padding: 1px 9px; white-space: nowrap; }
+/* current speed sits bottom right, so the truck in the middle stays clear */
+.spd { position: absolute; right: 12px; bottom: calc(var(--dock-h) + 12px); z-index: 2; min-width: 86px; height: 86px; padding: 0 10px; border-radius: 22px; background: rgba(14, 17, 21, 0.88); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.spd b { font-family: var(--font-display); font-size: 42px; line-height: 1; font-weight: 700; }
+.spd span { font-size: 12px; color: #b7bec5; }
+.spd[data-state="near"] b { color: var(--sign-yellow); }
+.spd[data-state="over"] { background: var(--sign-red); }
+.spd[data-state="over"] span { color: #fff; }
+
+/* dock: 5 km profile + distance sign */
+.stage { --dock-h: 160px; }
+body.driving .stage { --dock-h: calc(160px + env(safe-area-inset-bottom, 0px)); }
+.dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 10px calc(10px + var(--bot-inset, 0px)); display: flex; flex-direction: column; gap: 8px; }
+body.driving .dock { --bot-inset: env(safe-area-inset-bottom, 0px); }
+.strip { position: relative; height: 80px; border-radius: 12px; background: rgba(14, 17, 21, 0.88); overflow: hidden; }
+.strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.guide-row { display: flex; gap: 8px; align-items: stretch; }
+.guide { flex: 1; min-width: 0; background: var(--sign-blue); color: #fff; border-radius: 12px; outline: 2px solid rgba(255, 255, 255, 0.92); outline-offset: -5px; padding: 8px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; align-items: baseline; }
+.g-place { font-family: var(--font-display); font-weight: 600; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* (line 6 round 19, L6-161) a name too long for one line at 15 px: two lines of 14 px, broken at a space only (ui.js fitPlace) */
+.g-place.two { white-space: normal; font-size: 14px; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; align-self: center; }
+.g-place.two i { font-style: normal; white-space: nowrap; }
+.g-place.two i.brk { white-space: normal; } /* (line 6 round 21, L6-188) a word wider than the line breaks where Thai words meet */
+body:not(.driving) #gPlace.two::after { content: none; } body:not(.driving) #gPlace.two i:last-child::after { content: " ›"; opacity: .8; } /* the "›" stays with the last word */
+.g-dist { font-family: var(--font-display); font-size: 15px; text-align: right; }
+.g-dist b { font-size: 24px; font-weight: 700; }
+.g-eta { grid-column: 1 / -1; font-size: 13.5px; color: #dbe5f3; }
+.go, .stop { border: 0; border-radius: 12px; min-width: 112px; padding: 0 16px; font-family: var(--font-display); font-weight: 700; font-size: 19px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.go { background: var(--sign-yellow); color: var(--ink); }
+.stop { background: var(--sign-red); color: #fff; }
+.go svg, .stop svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.gpstag { position: absolute; right: 12px; top: calc(160px + var(--top-inset, 0px)); z-index: 2; background: rgba(14, 17, 21, 0.78); color: #dfe4e8; border-radius: 99px; padding: 2px 10px; font-size: 12.5px; white-space: nowrap; }
+.gpstag::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #8db4d9; vertical-align: 1px; }
+.gpstag[data-st="good"]::before { background: #4cc38a; }
+.gpstag[data-st="fair"]::before, .gpstag[data-st="wait"]::before { background: #ffc20e; }
+.gpstag[data-st="bad"]::before { background: #ff5d50; }
+
+/* ---------- below the road view ---------- */
+.below { display: flex; flex-direction: column; gap: 14px; }
+.trip { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.trip h2 { font-size: 17px; }
+.trip-row { display: flex; align-items: center; gap: 12px; }
+.tlabel { width: 50px; flex: none; color: var(--muted); font-size: 15px; }
+.gaugerow { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.gauge { display: flex; gap: 4px; flex: 1; min-width: 0; }
+.gbar { flex: 1; min-width: 0; height: 40px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); padding: 0; }
+.gbar.on { background: var(--ok); border-color: var(--ok); }
+.gauge[data-lvl="warn"] .gbar.on { background: var(--sign-yellow); border-color: var(--sign-yellow); }
+.gauge[data-lvl="danger"] .gbar.on { background: var(--sign-red); border-color: var(--sign-red); }
+.gtext { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.gtext b { font-size: 21px; color: var(--fg); }
+.rangebox { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+/* notices on the trip card (v4.2): festival truck bans, gaur at dawn */
+.tripnotes { display: grid; gap: 6px; margin: 4px 0 8px; }
+.tnote { margin: 0; padding: 8px 10px; border-radius: 10px; border-left: 4px solid var(--warn); background: var(--surface-2); font-size: 15px; line-height: 1.4; }
+.tnote b { display: block; font-size: 16px; color: var(--fg); }
+.tnote span { color: var(--muted); }
+.rng { font-size: 16px; }
+.rng b { font-size: 28px; font-weight: 700; }
+.rng.warn b { color: var(--warn); } .rng.danger b { color: var(--danger); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.fold > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: 17px; cursor: pointer; min-height: 32px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "▾"; color: var(--muted); margin-left: 6px; }
+.fold[open] > summary::after { content: "▴"; }
+.fold > summary .note { margin-left: auto; font-family: var(--font-body); font-weight: 400; }
+.fold:not([open]) { gap: 0; }
+
+/* what's coming: each row starts with a small road sign */
+.uplist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.uprow { width: 100%; display: grid; grid-template-columns: 44px 78px minmax(0, 1fr); gap: 10px; align-items: center; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 0; text-align: left; }
+.uplist li:first-child .uprow { border-top: 0; padding-top: 2px; }
+.sg { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; position: relative; color: #fff; }
+.sg::before { content: ""; position: absolute; inset: 3px; border-radius: 8px; background: var(--sign-blue); outline: 2px solid #fff; outline-offset: -4px; }
+.sg[data-k="hazard"] { color: var(--ink); }
+.sg[data-k="hazard"]::before { inset: 6px; transform: rotate(45deg); border-radius: 4px; background: var(--sign-yellow); outline: 2px solid var(--ink); outline-offset: -4px; }
+.sg[data-k="danger"]::before { inset: 6px; transform: rotate(45deg); border-radius: 4px; background: var(--sign-yellow); outline: 3px solid var(--sign-red); outline-offset: -1px; }
+.sg[data-k="danger"] { color: var(--ink); }
+.sg[data-k="end"]::before { background: var(--sign-green); }
+.sg svg { position: relative; width: 20px; height: 20px; stroke-width: 2.4; }
+.updist { display: flex; flex-direction: column; line-height: 1.2; }
+.updist b { font-size: 18px; }
+.updist small, .uptxt small { color: var(--muted); font-size: 13px; }
+.uptxt { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.uptxt b { font-weight: 600; }
+.stlist { display: flex; flex-direction: column; }
+.strow { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 10px; padding: 10px 2px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; width: 100%; }
+.strow:first-child { border-top: 0; }
+.strow.pick { box-shadow: inset 4px 0 0 var(--sign-yellow); padding-left: 10px; }
+.strow .km { font-size: 17px; font-weight: 600; }
+.strow .km small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.strow .main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.side { font-size: 14px; } .side.L { color: var(--ok); } .side.R { color: var(--warn); }
+.bdgs { display: flex; flex-wrap: wrap; gap: 4px; }
+.bdg { font-size: 12.5px; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; }
+.bdg.gas { border-color: var(--link); color: var(--link); font-weight: 600; }
+.bdg.ok { border-color: var(--ok); color: var(--ok); }
+.inclist { display: flex; flex-direction: column; gap: 8px; }
+.incident { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; background: var(--surface-2); }
+.incident .toll { color: var(--danger); font-weight: 600; font-size: 14px; }
+.incident .toll:empty { display: none; }
+.dv-install { display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 14.5px; color: var(--muted); }
+.upd { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--warn); border-radius: var(--r); padding: 8px 12px; margin-bottom: 10px; }
+
+/* my truck */
+.vehgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+@media (max-width: 480px) { .vehgrid { grid-template-columns: minmax(0, 1fr); } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > span { font-size: 14px; color: var(--muted); }
+.field input, .field select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; width: 100%; min-height: 48px; font-size: 16.5px; }
+.rangecard { background: var(--sign-blue); color: #fff; border-radius: 12px; outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -5px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.rangecard .note { color: #dbe5f3; }
+.rangecard .linkbtn { color: #fff; } /* (line 8 round 3, L8-03) "ลบ" on the blue card: the light theme's link blue did not show */
+.rc-top { font-size: 15px; }
+.rc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rc-grid div { display: flex; flex-direction: column; }
+.rc-grid span { font-size: 14.5px; }
+.rc-grid b { font-family: var(--font-display); font-size: 36px; font-weight: 700; line-height: 1.1; }
+.rc-grid small { font-size: 13px; color: #dbe5f3; }
+/* (line 6 round 14, L6-135) "ลบที่เรียนไว้" in the range card: a button a finger can hit, as wide as its second text ("แตะอีกครั้งเพื่อลบ") so the second tap is where the first was */
+.rangecard .fkdel { align-self: flex-start; min-width: 11em; min-height: 48px; background: rgba(255, 255, 255, 0.14); color: #fff; border-color: rgba(255, 255, 255, 0.55); font-size: 15px; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 3px; align-self: flex-start; }
+.stepper button { width: 52px; height: 46px; border: 0; border-radius: 9px; background: var(--surface); font-size: 22px; }
+.stepper b { min-width: 46px; text-align: center; font-size: 22px; }
+.tips, .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+/* sheet, toast, tab bar */
+.sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+.sheet-card { position: relative; width: min(100%, 560px); max-height: 86svh; overflow: auto; background: var(--surface); color: var(--fg); border-radius: 20px 20px 0 0; padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
+#sheetBody { display: flex; flex-direction: column; gap: 14px; }
+.sh-when { font-family: var(--font-display); font-weight: 700; color: var(--warn); }
+.sh-line { font-weight: 600; }
+.gaugewrap { display: flex; align-items: center; gap: 10px; }
+.gaugewrap .gbar { height: 54px; }
+.nextfuel { display: flex; gap: 8px; align-items: flex-start; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.nextfuel.danger { color: var(--danger); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 70; width: max-content; max-width: min(92vw, 520px); /* (line 6 round 14, L6-133) as wide as its text: left 50% capped it at half the screen */ background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); white-space: pre-line; /* (line 6 round 15, L6-139) a "\n" in the text is where the second line starts */ }
+body.driving .toast { bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+}
+.tabbar button { background: none; border: 0; color: var(--muted); min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; border-radius: 10px; }
+.tabbar button[aria-current="page"] { color: var(--fg); font-weight: 600; }
+.tabbar button[aria-current="page"] svg { color: var(--sign-yellow); }
+.tabbar svg { width: 26px; height: 26px; stroke-width: 1.9; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .stage { height: calc(100svh - 54px - 70px - env(safe-area-inset-bottom, 0px)); min-height: 300px; }
+  .banner { right: 42%; }
+  .chips { top: 10px; left: 59%; }
+  body.driving .chips { top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .fabs { top: 52%; }
+  .strip { height: 56px; }
+  .stage, body.driving .stage { --dock-h: 128px; }
+  .cluster { bottom: 12px; left: auto; right: 80px; }
+  .spd { bottom: 12px; right: 180px; }
+  .gpstag { top: auto; bottom: 110px; }
+  .dock { right: 46%; }
+}
+@media (max-width: 360px) {
+  .recsign { width: 78px; height: 78px; border-width: 9px; } .recsign b { font-size: 30px; } .recsign.range b { font-size: 20px; }
+  .spd { min-width: 72px; height: 72px; } .spd b { font-size: 36px; }
+  .go, .stop { min-width: 96px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .banner { transition: background-color 0.25s ease; }
+}
+
+/* ---------- v2.4 ---------- */
+/* stop: hold for 1 second (the fill shows the hold); dark plate with a small red stop sign so the red warning panels stay the loudest red on screen */
+.stop { position: relative; overflow: hidden; background: #2b3139; color: #fff; }
+.stop svg { color: var(--sign-red); position: relative; z-index: 1; }
+.stop span { position: relative; z-index: 1; }
+.stop::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--sign-red); }
+.stop.holding::after { width: 100%; transition: width 1s linear; }
+/* GPS lost is shown big and red; a good fix shows nothing */
+.gpstag[data-st="bad"] { background: var(--sign-red); color: #fff; font-size: 16px; font-weight: 700; padding: 4px 12px; }
+.gpstag[data-st="bad"]::before { background: #fff; }
+/* which truck the plan is for */
+.vehsum { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 48px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 6px 12px; text-align: left; font-size: 15.5px; }
+.vehsum span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vehsum b { color: var(--link); font-weight: 600; white-space: nowrap; }
+/* breakdown: what to do for safety comes first */
+.safebar { display: flex; gap: 10px; align-items: center; background: var(--sign-yellow); color: var(--ink); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 16px; line-height: 1.35; }
+.safebar svg { width: 24px; height: 24px; }
+.sheet-card > button[data-close] { position: sticky; bottom: 0; }
+/* night: dark round buttons get a light edge so they can be found; white plates are dimmed a little so they do not glare */
+:root[data-theme="dark"] .fab, :root[data-theme="dark"] .fuelchip, :root[data-theme="dark"] .gradechip, :root[data-theme="dark"] .stop { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3); }
+:root[data-theme="dark"] .kmpost, :root[data-theme="dark"] .gearplate, :root[data-theme="dark"] .recsign { background: #d4d7d1; }
+/* moving (GPS, not the demo): display only. No buttons and no taps while the truck moves; they return after 3 s standing still */
+body.moving .fabs, body.moving .stop { visibility: hidden; }
+body.moving .banner, body.moving .fuelchip, body.moving .kmpost, body.moving #view { pointer-events: none; }
+body.moving .banner.tappable .b-title::after { content: none; }
+
+/* ---------- v2.5 (line 6, round 1): read at a glance ---------- */
+/* numbers read while moving reach about 20 arcmin at 70 cm (FHWA-RD-98-057 ch. 3): speed sign and gear number 36 px; km post and distance 30 px */
+.recsign b { font-size: 36px; }
+.recsign.range { width: 112px; height: 112px; }
+.recsign.range b { font-size: 36px; letter-spacing: -0.03em; }
+.recsign.range.long b { font-size: 31px; }
+.gearplate { display: inline-flex; align-items: baseline; justify-content: center; gap: 4px; font-size: 18px; padding: 0 10px 1px; line-height: 1.15; }
+.gearplate b { font-size: 36px; line-height: 1; }
+.kmpost b { font-size: 30px; }
+.g-dist b { font-size: 30px; }
+/* when the truck stands: the breakdown and sound buttons are big (Android for Cars: 76 dp) */
+#btnHelp, #btnMute { width: 76px; height: 76px; }
+#btnHelp { font-size: 15px; }
+#btnHelp svg { width: 28px; height: 28px; }
+#btnMute svg { width: 32px; height: 32px; }
+.fabs { gap: 16px; align-items: flex-end; }
+/* night: the danger panel is a deeper red so it does not dazzle (white text 7.3 : 1) */
+:root[data-theme="dark"] .banner[data-level="danger"] { background: #a91d15; }
+@media (max-width: 360px) {
+  .recsign b { font-size: 32px; }
+  .recsign.range { width: 100px; height: 100px; } .recsign.range b { font-size: 32px; } .recsign.range.long b { font-size: 27px; }
+  .gearplate b { font-size: 32px; }
+}
+.fabs { z-index: 4; } /* buttons stay above the speed box if they ever meet */
+/* short phones (upright, 780 px tall or less — v4.1: 740–780 px phones had the breakdown button over the speed box by up to 25 px): the buttons and the speed box must not cover each other */
+@media (orientation: portrait) and (max-height: 780px) {
+  .fabs { top: 50%; gap: 8px; }
+  #btnHelp, #btnMute { width: 64px; height: 64px; }
+  .spd { right: 88px; }
+}
+/* landscape (the full layout, L6-15, waits for the user): smaller buttons; sign, speed and GPS tag clear of each other */
+@media (orientation: landscape) and (max-height: 540px) {
+  .fabs { gap: 8px; }
+  .fab { width: 52px; height: 52px; }
+  #btnHelp, #btnMute { width: 60px; height: 60px; }
+  .cluster { right: 84px; }
+  .spd { right: 204px; }
+  .gpstag { top: calc(64px + env(safe-area-inset-top, 0px)); bottom: auto; right: 84px; }
+  .recsign.range { width: 100px; height: 100px; } .recsign.range b { font-size: 32px; } .recsign.range.long b { font-size: 27px; }
+}
+
+/* ===== v2.6 ===== */
+/* warning panel (line 6 L6-04): row 1 sign icon + one big word + the distance; row 2 the instruction across the full width.
+   The word's size is fitted in ui.js setBanner (40 → 30 px; then without the icon; then the distance moves under the word) */
+.banner { grid-template-columns: 48px minmax(0, 1fr) auto; grid-template-areas: "icon title when" "line line line"; column-gap: 10px; row-gap: 0; padding: 8px 14px 10px 8px; }
+.b-icon { grid-area: icon; width: 48px; height: 48px; }
+.b-icon::before { width: 32px; height: 32px; }
+.banner[data-level="ok"] .b-icon::before, .banner[data-level="info"] .b-icon::before { width: 40px; height: 40px; }
+.b-title { grid-area: title; min-width: 0; font-size: 36px; line-height: 1.25; white-space: nowrap; letter-spacing: -0.2px; }
+.b-when { grid-area: when; justify-self: end; align-self: center; margin: 0; white-space: nowrap; display: inline-flex; align-items: baseline; gap: 4px; font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+.b-when b { font-size: 34px; line-height: 1.1; }
+.b-when small { font-size: 16px; font-weight: 600; }
+.b-line { grid-area: line; font-size: clamp(18px, 5.3vw, 22px); font-weight: 600; line-height: 1.3; }
+.banner.noicon { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title when" "line line"; padding-left: 14px; }
+.banner.noicon .b-icon { display: none; }
+.banner.stack { grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "icon title" "icon when" "line line"; }
+.banner.stack .b-when { justify-self: start; }
+.banner.wrap .b-title { white-space: normal; }
+/* the km post and the fuel chip sit under the panel, whatever its height */
+.chips { top: calc(var(--ban-b, 100px) + 8px); }
+.gpstag { top: calc(var(--ban-b, 100px) + 62px); }
+@media (orientation: landscape) and (max-height: 540px) {
+  .chips { top: calc(10px + var(--top-inset, 0px)); }
+  .gpstag { top: calc(64px + var(--top-inset, 0px)); }
+  .b-title { font-size: 30px; }
+}
+/* escape ramp ahead (L6-03): a green sign in the fuel chip's place while going down past the ramps */
+.fuelchip[data-lvl="ramp"] { background: var(--sign-green); color: #fff; border-radius: 12px; padding: 5px 12px 6px 9px; gap: 8px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.92), 0 4px 12px rgba(0, 0, 0, 0.3); }
+.fuelchip[data-lvl="ramp"] svg { width: 28px; height: 28px; stroke-width: 2.6; }
+.fuelchip .rc { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.fuelchip .rc > small { font-size: 15px; font-weight: 600; }
+.fuelchip .rcd { display: inline-flex; align-items: baseline; gap: 3px; font-weight: 700; }
+.fuelchip .rcd b { font-size: 26px; line-height: 1.05; }
+.fuelchip .rcd small { font-size: 15px; }
+/* moving: the "รถเสีย" button comes back after 3 s standing still, the other buttons after 30 s (user, round 1) */
+body.moving.helpok #btnHelp { visibility: visible; }
+/* first run: one question per screen, big buttons (L6-08) */
+.wiz { position: fixed; inset: 0; z-index: 70; background: var(--bg); color: var(--fg); overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+body.wiz-open { overflow: hidden; }
+.wiz-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.wiz-top .linkbtn { font-size: 17px; min-height: 44px; padding: 0 4px; text-decoration: none; }
+.wiz-brand { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--muted); }
+.wiz-q { font-size: 28px; line-height: 1.25; }
+.wiz-body { display: flex; flex-direction: column; gap: 12px; }
+.wiz-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.wiz-btn { min-height: 64px; border: 2px solid var(--line); background: var(--surface); border-radius: 14px; padding: 8px 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; gap: 0; }
+.wiz-btn b { font-family: var(--font-display); font-size: 20px; font-weight: 700; line-height: 1.2; }
+.wiz-btn small { font-size: 14px; color: var(--muted); }
+.wiz-btn:active { border-color: var(--sign-yellow); }
+.wiz-gauge .gbar { height: 64px; }
+.wiz-sum { gap: 4px; font-size: 18px; }
+.wiz-sum b { font-family: var(--font-display); font-size: 22px; }
+.wiz-list.one { grid-template-columns: 1fr; gap: 8px; }
+.wiz-list.one .wiz-btn { min-height: 52px; }
+.wiz-go { background: var(--sign-yellow); color: var(--ink); border-color: var(--sign-yellow); }
+/* hours already driven before opening the app (rest reminder) */
+.seg2.seg4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.seg2.seg4 button { font-size: 15px; padding: 0 4px; }
+/* the places' categories (v4.3): five, three to a row */
+.seg2.seg3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* v4.17 (line 8 L8-13): บรรทุก · ครึ่งคัน · รถเปล่า */
+.seg2.seg3 button { padding: 0 4px; }
+.seg2.seg5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg2.seg5 button { font-size: 17px; padding: 0 4px; min-height: 52px; } /* v4.6 (line 6 L6-54): 52 px like every other button */
+
+/* ===== v2.8 ===== */
+/* the panel only for dangerous road, fuel and the rest reminders (user, 17 Oct): no panel otherwise, and the km post moves up */
+.banner[hidden] { display: none !important; }
+.stage.noban .chips { top: calc(10px + var(--top-inset, 0px)); }
+.stage.noban .gpstag { top: calc(64px + var(--top-inset, 0px)); }
+@media (orientation: landscape) and (max-height: 540px) {
+  .stage.noban .gpstag { top: auto; }
+}
+
+/* ===== v3.1 (line 6, round 2) ===== */
+/* GPS lost: the speed box turns red and says "ไม่มี GPS" (L6-22: the floating tag covered the escape-ramp sign and the sound button).
+   The searching / weak / off-route tag sits under the km post on the left, clear of the signs and buttons on the right */
+/* GPS lost: not the red of "too fast" (v4.1, line 6 L6-38) — dark box, red rim */
+.spd[data-state="lost"] { background: #2b3036; box-shadow: inset 0 0 0 4px var(--sign-red); }
+.spd[data-state="lost"] span { color: #fff; font-size: 18px; font-weight: 700; }
+.gpstag { right: auto; left: 12px; top: calc(var(--ban-b, 100px) + 84px); }
+.stage.noban .gpstag { top: calc(86px + var(--top-inset, 0px)); }
+/* off the route (v4.3, L6-42): not the red of danger — a dashed amber rim says "no warnings here"; the last stretch to a place: small grey */
+.gpstag[data-st="nodata"] { background: rgba(14, 17, 21, 0.88); color: #fff; border: 2px dashed var(--sign-yellow); border-radius: 10px; padding: 4px 10px; white-space: normal; max-width: min(250px, calc(100vw - 110px)); line-height: 1.3; }
+.gpstag[data-st="nodata"]::before { display: none; }
+.gpstag[data-st="nodata"] b { display: block; font-size: 16px; }
+.gpstag[data-st="nodata"] small { display: block; font-size: 12.5px; color: #dfe4e8; }
+.gpstag[data-st="last"] { background: rgba(14, 17, 21, 0.72); color: #c9d0d6; }
+.gpstag[data-st="last"]::before { background: #9aa4ae; }
+.arrive { display: grid; gap: 10px; margin-top: 14px; }
+/* what this trip has (v4.4, L6-40) */
+.tripfacts { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; gap: 6px; }
+.tripfacts li { display: flex; gap: 10px; align-items: center; }
+.tripfacts .sg { flex: 0 0 auto; width: 30px; height: 30px; }
+.tripfacts span:last-child { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.tripfacts b { font-weight: 600; font-size: 15.5px; }
+.tripfacts small { color: var(--muted); font-size: 13px; }
+/* ไปไหน (v4.4): the first row of the trip card; "ไปบ่อย" on the places picked lately */
+.routebtn.where { border-color: var(--sign-blue); box-shadow: inset 4px 0 0 var(--sign-blue); }
+.wiz-btn .tag { font-style: normal; font-size: 12px; font-weight: 600; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; margin-left: 6px; color: var(--muted); vertical-align: 2px; }
+.arrive .btn { width: 100%; text-decoration: none; color: var(--fg); }
+.arrive .btn.go { background: var(--sign-blue); border-color: var(--sign-blue); color: #fff; }
+/* escape-ramp sign: the number 34 px (about 20 arcmin at 70 cm), the words 15 px on one line (L6-26) */
+.fuelchip[data-lvl="ramp"] { padding: 4px 12px 5px 9px; }
+.fuelchip .rcd b { font-size: 34px; line-height: 1; }
+.fuelchip .rc > small { font-size: 15px; white-space: nowrap; }
+.fuelchip .rcd small { font-size: 16px; }
+/* the long range sign ("10–20"): a bigger circle so the number is 34 px (L6-32) */
+.recsign.range.long { width: 124px; height: 124px; }
+.recsign.range.long b { font-size: 34px; letter-spacing: -0.04em; }
+@media (max-width: 360px) { .recsign.range.long { width: 116px; height: 116px; } .recsign.range.long b { font-size: 32px; } }
+/* the word plate ("ค่อยๆ ลดเกียร์") only while standing: moving, the sign steps down by 10 and the voice says it (L6-32) */
+.gearplate.word { font-size: 20px; }
+body.moving .gearplate.word { display: none; }
+/* trip card: the model on top (may be cut), what the plan is for below, never cut (L6-24) */
+.vehsum > span { display: flex; flex-direction: column; line-height: 1.3; white-space: normal; }
+.vehsum > span > i { font-style: normal; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vehsum > span > span { white-space: normal; overflow: visible; }
+/* short phones (upright, 720 px tall or less): the buttons in the middle of the free space between the sign row and the 5 km strip */
+@media (orientation: portrait) and (max-height: 780px) { .fabs { top: calc((var(--ban-b, 100px) + 74px + 100% - var(--dock-h, 160px)) / 2); } }
+/* landscape, the full layout (L6-15 / L6-29): road on the left, a panel on the right (the driver's side in a right-hand-drive truck) with
+   the warning, speed sign and gear plate, current speed, destination and stop. On the road view: the km post top left (user), the ramp or
+   fuel sign top right, the GPS tag under it, the standing-still buttons 2 × 2 bottom right. Line 6 measured no overlap and nothing off
+   screen in 7 scenes, standing / moving with GPS lost, 844×390 and 915×412, dark and light */
+@media (orientation: landscape) and (max-height: 540px) {
+  body .stage { --pw: clamp(320px, 42vw, 400px); }
+  body .stage canvas#view { right: auto; width: calc(100% - var(--pw)); }
+  body .stage::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: var(--pw); background: var(--bg); border-left: 1px solid var(--line); z-index: 1; }
+  body .banner { left: calc(100% - var(--pw) + 10px); right: 10px; top: calc(10px + var(--top-inset, 0px)); }
+  body .b-line { font-size: 19px; }
+  body .cluster { left: calc(100% - var(--pw) + 14px); right: auto; bottom: 84px; }
+  body .spd { left: auto; right: 14px; bottom: 112px; }
+  body .recsign.range, body .recsign.range.long { width: 112px; height: 112px; } body .recsign.range b { font-size: 36px; } body .recsign.range.long b { font-size: 31px; }
+  body .dock { right: 0; padding-right: calc(var(--pw) + 10px); }
+  body .strip { height: 56px; }
+  body .guide-row { position: absolute; right: 10px; bottom: calc(10px + var(--bot-inset, 0px)); width: calc(var(--pw) - 20px); }
+  body .guide { padding: 6px 12px; } body .g-dist b { line-height: 1; } body .g-place { line-height: 1.2; }
+  body .chips { left: 12px; right: calc(var(--pw) + 12px); top: calc(10px + var(--top-inset, 0px)); }
+  body.driving .chips { top: calc(10px + env(safe-area-inset-top, 0px)); }
+  body .gpstag, body .stage.noban .gpstag { left: auto; right: calc(var(--pw) + 12px); top: calc(76px + var(--top-inset, 0px)); bottom: auto; }
+  body .fabs { top: auto; bottom: 86px; right: calc(var(--pw) + 12px); transform: none; display: grid; grid-template-columns: 76px 76px; grid-template-areas: "view list" "mute help"; gap: 12px; align-items: center; justify-items: center; }
+  body #viewBtn { grid-area: view; } body #btnList { grid-area: list; } body #btnMute { grid-area: mute; } body #btnHelp { grid-area: help; }
+  body .fab { width: 56px; height: 56px; } body #btnHelp, body #btnMute { width: 76px; height: 76px; }
+  /* sheets (the checklist at the check-in stop, warning steps): full height, so step 6 is not under the close button */
+  body .sheet-card { max-height: 100svh; padding-top: 12px; gap: 8px; }
+  body #sheetBody { gap: 8px; }
+  /* first-run questions: two columns, so "ไม่แน่ใจ" and the 4th load choice stay on screen */
+  body .wiz { gap: 10px; }
+  body .wiz-q { font-size: 24px; }
+  body .wiz-list.one { grid-template-columns: 1fr 1fr; }
+}
+
+/* ===== v4.0 ===== */
+/* the route row on the trip card and the route list (v4: roads around Korat) */
+.routebtn { flex: 1; min-width: 0; min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 6px 12px; text-align: left; font-size: 16px; font-weight: 600; color: var(--fg); }
+.routebtn span { min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.routebtn small { color: var(--muted); font-weight: 400; font-size: 13.5px; }
+.routebtn b { color: var(--link); font-weight: 600; white-space: nowrap; }
+.routebtn .nm { display: block; font-style: normal; } .routebtn .nm i { font-style: normal; white-space: nowrap; } /* (L6-158) wrap at spaces only */
+.routes { display: flex; flex-direction: column; gap: 8px; }
+.routes .wiz-btn { width: 100%; }
+.routes .wiz-btn[aria-pressed="true"] { border-color: var(--sign-yellow); }
+
+/* places to deliver to (v4.1) */
+.poi-q { width: 100%; min-height: 56px; font-size: 20px; padding: 8px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface-2); color: var(--fg); margin: 4px 0 10px; }
+.poi-cats { margin-bottom: 10px; }
+.poi-list .wiz-btn b { font-size: 18px; }
+.poi-list .wiz-btn[aria-pressed="true"] { border-color: var(--sign-yellow); }
+
+/* short phones upright with a 2-row warning (v4.1, line 6 L6-33): view and list side by side in the middle, sound and breakdown 64 px,
+   12 px apart — the breakdown button no longer covers the strip's corner */
+@media (orientation: portrait) and (max-height: 780px) {
+  .fabs { display: grid; grid-template-columns: 52px 64px; grid-template-areas: ". mute" "view list" ". help"; gap: 12px; justify-items: center; align-items: center; }
+  .fabs #btnMute { grid-area: mute; } .fabs #viewBtn { grid-area: view; width: 52px; height: 52px; } .fabs #btnList { grid-area: list; width: 52px; height: 52px; } .fabs #btnHelp { grid-area: help; }
+}
+/* landscape before the trip (v4.1, line 6 L6-35): the road view fits above the menu bar, so start, the destination sign and the strip
+   are not under it; only the view and breakdown buttons */
+@media (orientation: landscape) and (max-height: 540px) {
+  body:not(.driving) .stage { height: calc(100svh - 55px - 67px - 12px - env(safe-area-inset-bottom, 0px)); min-height: 0; }
+  body:not(.driving) .fabs { grid-template-columns: 56px 76px; grid-template-areas: "view help"; bottom: 76px; }
+  body:not(.driving) #btnMute, body:not(.driving) #btnList { display: none; }
+  body:not(.driving) .cluster { bottom: 104px; }
+}
+.nw { white-space: nowrap; }
+
+/* ---------- v4.6 (line 6 round 4) ---------- */
+/* L6-53: the card before the trip, what matters first: where to, the notes for this trip, what it has, the truck, then the rest */
+#tripIdle > h2 { order: 0; }
+#tripNotes { order: 2; }
+#tripFacts { order: 3; }
+#vehSum { order: 4; }
+#tripIdle > .trip-row { order: 5; }
+#tripIdle > #whereRow { order: 1; }
+#rangeIdle { order: 6; }
+#btnDemo, #previewNote { order: 9; }
+body.plantrip #routeRow, body.plantrip #destRow { display: none !important; }
+.tripfacts { margin: 0; }
+.tripfacts b { font-size: 17px; }
+.tripfacts small { font-size: 14px; }
+/* L6-56: not driving yet, the road view inside a warning (the depot at Pak Thong Chai is in one): the sign and the buttons do not cover
+   the banner, the km post or the graph (only on the screens where they met: short portrait, landscape) */
+@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 430px) {
+  body:not(.driving) .stage:not(.noban) .cluster { display: none; }
+}
+@media (orientation: portrait) and (max-height: 780px) {
+  body:not(.driving) .stage:not(.noban) .fabs { grid-template-columns: 52px 56px; grid-template-areas: "view help"; }
+  body:not(.driving) .stage:not(.noban) .fabs #btnHelp { width: 56px; height: 56px; }
+}
+@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 380px) {
+  body:not(.driving) .stage:not(.noban) .b-line { display: none; }
+}
+/* v4.8 (line 6 round 5, L6-69): narrow phones up to 830 px tall (360 × 800, a common Android size) — the 3-line warning pushed the fuel box
+   down to the 2D button before the trip. The same one row of view and breakdown as up to 780 px, in the middle of the free space */
+@media (orientation: portrait) and (max-height: 830px) and (max-width: 370px) {
+  body:not(.driving) .stage:not(.noban) .fabs { display: grid; grid-template-columns: 52px 56px; grid-template-areas: "view help"; gap: 12px; justify-items: center; align-items: center;
+    top: calc((var(--ban-b, 100px) + 74px + 100% - var(--dock-h, 160px)) / 2); }
+  body:not(.driving) .stage:not(.noban) .fabs #viewBtn { grid-area: view; width: 52px; height: 52px; }
+  body:not(.driving) .stage:not(.noban) .fabs #btnHelp { grid-area: help; width: 56px; height: 56px; }
+}
+/* L6-57: off the route (a road with no data, another road, the way in to a place): no km post number, speed sign or graph of the route
+   left behind */
+.stage.offroute .kmline, .stage.offroute .cluster { display: none; }
+.stage.offroute .strip { visibility: hidden; }
+/* L6-58: the destination sign opens "ไปไหน" before the trip */
+body:not(.driving) #guide { cursor: pointer; }
+body:not(.driving) #gPlace::after { content: " ›"; opacity: .8; }
+
+/* (line 6 round 14, L6-131) the litres and "เติมเต็มถังแล้ว" side by side: the number pad covers the bottom ~290 px and the sheet does not move
+   (Chrome on Android and Safari resize only what is shown), so a button under the field was hidden, and "ปิด" (sticky) covered it where
+   the page does shrink; next to the field it is in sight while typing */
+.fillrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; align-items: end; }
+.fillrow .field input { min-height: 58px; font-size: 20px; }
+.fillrow .btn.big { padding: 8px 10px; }
+/* (line 6 round 16) a road of the network leaving the route here: a green direction sign under the fuel chip (beside the km post), from
+   1.5 km before the junction to 100 m past it. Shown only: no sound, no panel. While the truck moves it takes no taps */
+.brchip { position: absolute; right: 12px; top: calc(var(--ban-b, 100px) + 56px); z-index: 2; display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 6px; border-radius: 10px; background: var(--sign-green); color: #fff; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.92), 0 4px 12px rgba(0, 0, 0, 0.3); white-space: nowrap; overflow: hidden; font-family: var(--font-display); pointer-events: none; }
+.brchip .br-it { pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; color: inherit; font: inherit; padding: 0 2px; min-height: 38px; cursor: pointer; }
+body.moving .brchip .br-it { pointer-events: none; }
+.brchip .br-it + .br-it { border-left: 1.5px solid rgba(255, 255, 255, 0.6); padding-left: 8px; }
+.brchip .br-a svg { width: 24px; height: 24px; stroke-width: 2.6; }
+.brchip .br-r { background: #fff; color: var(--sign-green); border-radius: 4px 4px 9px 9px; padding: 0 6px 1px; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.brchip .br-r.town { font-size: 14px; }
+.brchip .br-n { font-size: 17px; font-weight: 600; }
+.brchip .br-d { display: inline-flex; align-items: baseline; gap: 2px; font-size: 13px; margin-left: 2px; }
+.brchip .br-d b { font-size: 17px; font-weight: 700; }
+.brchip .br-it.ask .br-n { color: var(--sign-yellow); }
+/* (L6-147) the route's own turn: the same sign, a yellow edge and arrow (the way to go; the white-edged one is a road that leaves) */
+.brchip.own { box-shadow: inset 0 0 0 3px var(--sign-yellow), 0 4px 12px rgba(0, 0, 0, 0.3); padding-left: 7px; }
+.brchip.own .br-it { pointer-events: none; cursor: default; }
+.brchip.own .br-a { color: var(--sign-yellow); }
+/* (v4.64, user 13 Nov 2026 19:10 / 22:48) the lanes to be in, under the route's own sign: one box a lane, the way to take yellow */
+.brchip.lanes { flex-direction: column; align-items: center; gap: 0; padding-top: 3px; padding-bottom: 4px; }
+.brchip .br-row { display: flex; align-items: center; gap: 6px; width: max-content; }
+.brchip.tight .br-row { gap: 4px; }
+.brchip .ln { display: flex; justify-content: center; align-self: stretch; margin-top: 2px; padding-top: 4px; border-top: 1.5px solid rgba(255, 255, 255, 0.6); }
+.brchip .ln i { display: inline-flex; padding: 0 4px; color: rgba(255, 255, 255, 0.42); }
+.brchip .ln i + i { border-left: 1.5px dashed rgba(255, 255, 255, 0.55); }
+.brchip .ln svg { width: 24px; height: 24px; stroke-width: 2.5; }
+.brchip .ln .w { color: var(--sign-yellow); stroke: var(--sign-yellow); }
+/* (the GPS tag sits under the km post on the left: the sign keeps clear of it, ui.js renderBranch) · landscape, the full layout: under the
+   fuel chip at the right of the road view, under the GPS tag when it shows */
+@media (orientation: landscape) and (max-height: 540px) { body .brchip { right: calc(var(--pw, 0px) + 12px); top: calc(56px + var(--top-inset, 0px)); } body .brchip.gpson { top: calc(104px + var(--top-inset, 0px)); } }
+/* (line 6 round 19, L6-164) the same smaller letters on a wider screen when the names would not fit (ui.js fitSign "tight") */
+.brchip.tight { gap: 4px; padding: 3px 8px 3px 5px; } .brchip.tight .br-it { gap: 4px; } .brchip.tight .br-n { font-size: 15.5px; } .brchip.tight .br-r { font-size: 16px; padding: 0 5px 1px; } .brchip.tight .br-a svg { width: 21px; height: 21px; } .brchip.tight .br-d b { font-size: 15.5px; } .brchip.tight .br-it + .br-it { padding-left: 6px; }
+.brchip.own.tight { padding-left: 7px; } .brchip.tight .br-r.town { font-size: 14px; }
+/* (line 6 round 27, L6-234) two roads whose names do not fit side by side: one row each, a line between them, the distance on the right of both */
+.brchip.two { display: grid; grid-template-columns: auto auto; column-gap: 8px; row-gap: 0; justify-content: start; align-items: center; }
+.brchip.two .br-it { grid-column: 1; } .brchip.two .br-d { grid-column: 2; grid-row: 1 / span 2; }
+.brchip.two .br-it + .br-it { border-left: 0; padding-left: 2px; } .brchip.two .br-it.r2 { border-top: 1.5px solid rgba(255, 255, 255, 0.6); }
+@media (max-width: 375px) { .brchip { gap: 4px; padding: 3px 8px 3px 5px; } .brchip .br-it { gap: 4px; } .brchip .br-n { font-size: 15.5px; } .brchip .br-r { font-size: 16px; padding: 0 5px 1px; } .brchip .br-a svg { width: 21px; height: 21px; } .brchip .br-d b { font-size: 15.5px; } .brchip .br-it + .br-it { padding-left: 6px; } }
+/* (line 6 round 20, L6-176) ตู้ทึบ/คอก · คอนเทนเนอร์ · ตู้สูง HC with the height under each, in the "ของที่บรรทุก" card */
+.vhjob button { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; font-size: 15.5px; padding: 4px 2px; min-height: 52px; }
+.vhjob button small { font-size: 13.5px; font-weight: 500; opacity: 0.85; }
+.vhfield { gap: 6px; }
+
+/* the map to pick where to go (v4.28, user 26 Oct 2026 00:36): the roads the app has, zoom and move, a tap picks */
+.wbtn-map { margin: 0 0 6px; gap: 8px; font-weight: 600; }
+.from-row { display: flex; gap: 8px; margin: 0 0 8px; } /* (v4.59) the start's buttons in "ไปไหน" */
+/* (v4.71) "ไปไหน": the start and where to, one box of two rows with a line of dots between, as a maps app has them */
+.te { position: relative; border: 2px solid var(--line); border-radius: 14px; background: var(--surface-2); margin: 4px 0 10px; }
+.te-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 6px 12px; background: none; border: 0; color: var(--fg); text-align: left; font: inherit; }
+.te-from { border-bottom: 1px solid var(--line); cursor: pointer; }
+.te-from:disabled { cursor: default; opacity: 1; }
+.te-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; }
+.te-a { background: #2f7cf6; box-shadow: 0 0 0 3px rgba(47,124,246,.25); }
+.te-b { background: var(--danger, #ff5d50); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+.te::before { content: ""; position: absolute; left: 18px; top: 44px; height: 30px; border-left: 2px dotted var(--muted); }
+.te-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.te-t small { font-size: 13px; color: var(--muted); }
+.te-t b { font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.te-chg { flex: none; font-size: 15px; font-weight: 700; color: var(--accent, #5b8def); padding: 6px 4px; }
+.te-q.poi-q { border: 0; margin: 0; background: none; padding: 8px 0; min-height: 48px; flex: 1; }
+.te-q.poi-q:focus { outline: none; }
+.te:focus-within { border-color: var(--accent, #5b8def); }
+.te-last { margin-top: 6px; }
+.from-row .btn { flex: 1; min-height: 44px; }
+.wbtn-map svg { width: 22px; height: 22px; }
+.mapv { position: fixed; inset: 0; z-index: 60; background: var(--bg); color: var(--fg); overscroll-behavior: none; }
+.mapv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.map-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+  background: var(--bg); border-bottom: 1px solid var(--line); }
+.map-top b { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+.map-back { min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 17px; }
+.map-zoom { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); top: calc(78px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 8px; }
+.map-zoom button { width: 52px; height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 28px; font-weight: 600; line-height: 1;
+  display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); }
+.map-zoom button svg { width: 26px; height: 26px; }
+.map-card { position: absolute; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3); }
+.map-hint { font-size: 16px; font-weight: 600; text-align: center; }
+.map-hint2 { font-size: 13px; color: var(--muted); text-align: center; margin-top: 2px; }
+.map-pick { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.map-pick > div { flex: 1; min-width: 0; }
+.map-pick b { display: block; font-family: var(--font-display); font-size: 20px; line-height: 1.3; font-weight: 600; }
+.map-pick small { display: block; font-size: 14px; color: var(--muted); line-height: 1.4; }
+.map-clr { width: 48px; height: 48px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font-size: 24px; line-height: 1; }
+.btn.map-go { background: var(--sign-blue); border-color: var(--sign-blue); color: #fff; font-weight: 600; }
+.btn.map-go:disabled { opacity: 0.45; }
+@media (min-width: 700px) { .map-card { left: auto; width: 380px; } }
+
+/* ===== v4.29 (line 6 round 25, L6-220): the map button (#btnMap, user 26 Oct 2026, round 30 answer 1 "ข") in every layout of the round
+   buttons. Where there is room it goes beside a button v4.28 had, and that one stays where it was; where there is none (not driving yet
+   with a warning panel on a short or narrow phone, landscape before the trip) it goes to the left edge of the same row, past the truck.
+   Line 6 measured nothing covered (panel, km post, fuel / ramp sign, speed sign, speed box, strip, green signs, the other buttons), the
+   truck arrow clear in 3D and 2D, 48 px or more to tap, 320–430 px upright and 640–915 px landscape (tests/test_l6r25.py) ===== */
+.fabs { pointer-events: none; } .fabs > .fab { pointer-events: auto; } /* (a row as wide as the road view passes drags through to it) */
+.fabs { display: grid; grid-template-columns: 56px 76px; grid-template-areas: ". mute" ". view" ". list" "map help"; column-gap: 8px; row-gap: 16px; justify-items: end; align-items: center; }
+#btnMute { grid-area: mute; } #viewBtn { grid-area: view; } #btnList { grid-area: list; } #btnHelp { grid-area: help; } #btnMap { grid-area: map; }
+/* upright, before the trip: 2D over รถเสีย as v4.28, the map left of รถเสีย; under the km post and the fuel / ramp sign however tall the
+   panel is (v4.28's 46 % put 2D 17 px over the fuel chip under a 3-row panel at 390 × 844), not down on the strip */
+body:not(.driving) .fabs { grid-template-areas: ". view" "map help"; top: min(max(46%, calc(var(--ban-b, 100px) + 152px)), calc(100% - var(--dock-h, 160px) - 82px)); }
+/* short phones upright (780 px tall or less): the map over 2D (left of the sound button); driving, the three rows clear of the green sign
+   under the fuel chip when the panel is tall, but 2D never down on the speed box under it (v4.28: 2 px at 375 × 667 under 157 px). Before the trip with a panel (up to 830 px tall) there is one row
+   only: the map at the left edge, under the km post (48 px, at the foot of the row: 412 × 732 under a 163 px panel has 51 px there), so
+   the speed sign there is not shown (as L6-56 up to 700 px); the green sign that moves left of 2D keeps the room it had in v4.28.
+   With no panel two rows */
+@media (orientation: portrait) and (max-height: 780px) {
+  .fabs { grid-template-columns: 52px 64px; grid-template-areas: "map mute" "view list" ". help"; gap: 12px; justify-items: center; align-items: center; }
+  .fabs #btnMap { width: 52px; height: 52px; }
+  body.driving .fabs { top: min(max(calc((var(--ban-b, 100px) + 74px + 100% - var(--dock-h, 160px)) / 2), calc(var(--ban-b, 100px) + 206px)), calc(100% - var(--dock-h, 160px) - 128px)); }
+  body:not(.driving) .fabs { top: calc((var(--ban-b, 100px) + 74px + 100% - var(--dock-h, 160px)) / 2); }
+  body:not(.driving) .stage.noban .fabs { grid-template-areas: "map ." "view help"; }
+}
+/* (the one row: in the middle of the room between the fuel chip and the strip, and below the green sign under the fuel chip where it fits —
+   at 375 × 812 the middle put 2D 5 px under the sign's foot and the sign went or lost its names; never on the strip: 2 px above it) */
+.stage { --row1: min(max(calc((var(--ban-b, 100px) + 74px + 100% - var(--dock-h, 160px)) / 2), calc(var(--ban-b, 100px) + 132px)), calc(100% - var(--dock-h, 160px) - 30px)); }
+/* (and up to 830 px tall at any width: at 375 × 812 the two rows of v4.28 did not fit under a 3-row panel, 2D 25 px over the fuel chip;
+   and on any upright phone under a 3-row panel, up to 163 px tall — "โค้งขวาหักศอก" with its line on two — where 390 × 844 had 125 px) */
+@media (orientation: portrait) and (max-height: 780px) and (max-width: 360px) { /* (the speed box is 72 px there: 14 px more room) */
+  body.driving .fabs { top: min(max(calc((var(--ban-b, 100px) + 74px + 100% - var(--dock-h, 160px)) / 2), calc(var(--ban-b, 100px) + 206px)), calc(100% - var(--dock-h, 160px) - 114px)); }
+}
+@media (orientation: portrait) and (max-height: 830px) {
+  body:not(.driving) .stage:not(.noban) .fabs { left: 12px; top: var(--row1); grid-template-columns: 52px minmax(0, 1fr) 52px 56px;
+    grid-template-areas: "map . view help"; gap: 12px; justify-items: center; align-items: center; }
+  body:not(.driving) .stage:not(.noban) .fabs #viewBtn { width: 52px; height: 52px; } body:not(.driving) .stage:not(.noban) .fabs #btnHelp { width: 56px; height: 56px; }
+  body:not(.driving) .stage:not(.noban) .fabs #btnMap { width: 48px; height: 48px; align-self: end; }
+  body:not(.driving) .stage:not(.noban) .cluster { display: none; }
+}
+@media (orientation: portrait) {
+  body:not(.driving) #banner.stack:not([hidden]) ~ .fabs, body:not(.driving) #banner.wrap:not([hidden]) ~ .fabs { left: 12px; top: var(--row1);
+    grid-template-columns: 52px minmax(0, 1fr) 52px 56px; grid-template-areas: "map . view help"; gap: 12px; justify-items: center; align-items: center; }
+  body:not(.driving) #banner.stack:not([hidden]) ~ .fabs #viewBtn, body:not(.driving) #banner.wrap:not([hidden]) ~ .fabs #viewBtn { width: 52px; height: 52px; }
+  body:not(.driving) #banner.stack:not([hidden]) ~ .fabs #btnHelp, body:not(.driving) #banner.wrap:not([hidden]) ~ .fabs #btnHelp { width: 56px; height: 56px; }
+  body:not(.driving) #banner.stack:not([hidden]) ~ .fabs #btnMap, body:not(.driving) #banner.wrap:not([hidden]) ~ .fabs #btnMap { width: 48px; height: 48px; align-self: end; }
+  body:not(.driving) #banner.stack:not([hidden]) ~ .cluster, body:not(.driving) #banner.wrap:not([hidden]) ~ .cluster { display: none; }
+}
+/* landscape: driving, the map left of 2D (the top row is above the truck); before the trip, at the left edge of the row (under the km
+   post, out of the way of the green sign that moves left of 2D) */
+@media (orientation: landscape) and (max-height: 540px) {
+  body .fabs { grid-template-columns: 76px 76px 76px; grid-template-areas: "map view list" ". mute help"; gap: 12px; justify-items: center; align-items: center; }
+  body:not(.driving) .fabs { left: 12px; top: auto; grid-template-columns: 56px minmax(0, 1fr) 56px 76px; grid-template-areas: "map . view help"; }
+}
+/* (line 6 round 25, L6-223) the map: the two icon buttons say what they do; landscape, the card on the left so it does not cover them */
+.map-zoom button small { font-family: var(--font-body); font-size: 11.5px; font-weight: 600; line-height: 1; margin-top: -4px; }
+#mapMe, #mapAll { grid-template-rows: auto auto; align-content: center; gap: 2px; }
+#mapMe svg, #mapAll svg { width: 22px; height: 22px; }
+@media (orientation: landscape) and (max-height: 540px) { .map-card { left: max(10px, env(safe-area-inset-left, 0px)); right: auto; width: min(380px, calc(100% - 96px)); } }
+/* (line 6 round 26, L6-226) landscape on a small phone (700 px wide or less: a road view of 320-380 px): the round buttons off the truck
+   arrow in its middle (v4.29: the sound button 18-31 px over it standing, 2D 11-12 px before the trip, 640 × 360 and 667 × 375). Standing,
+   the top row (map, 2D, list) is above the truck, the sound button goes to the left edge of the lower row and รถเสีย stays at its right;
+   before the trip the map and 2D at the left, รถเสีย at the right */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 700px) {
+  body .fabs { left: 12px; grid-template-columns: 76px minmax(0, 1fr) 76px; grid-template-areas: "map view list" "mute . help"; }
+  body:not(.driving) .fabs { grid-template-columns: 56px 56px minmax(0, 1fr) 76px; grid-template-areas: "map view . help"; }
+}
+
+/* (v4.49) จำเส้นทาง: the bar over the road picture; ปล่อยไหลก่อนไฟแดง: the light's box */
+.trkbar, .coastbox { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(14, 17, 21, 0.9); color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+.trkbar[hidden], .coastbox[hidden] { display: none; }
+.trkbar .tb-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.trkbar .tb-txt b { font-size: 17px; line-height: 1.25; }
+.trkbar .tb-txt small, .coastbox span { font-size: 13.5px; opacity: 0.85; }
+.trkbar .btn { min-height: 44px; padding: 6px 12px; font-size: 15px; background: rgba(255, 255, 255, 0.14); color: #fff; border: 0; }
+.trkbar[data-state="off"] { background: #9a3412; }
+.trkbar[data-state="rec"] .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; margin-right: 6px; animation: trkblink 1.4s infinite; }
+@keyframes trkblink { 50% { opacity: 0.25; } }
+.coastbox { flex-direction: column; align-items: flex-start; gap: 2px; background: rgba(21, 94, 117, 0.92); }
+.coastbox[data-down="1"] { background: rgba(146, 64, 14, 0.92); }
+.coastbox b { font-size: 17px; }
+.trk-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.trk-item, .trk-draft { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.trk-item small { display: block; color: var(--muted); font-size: 14px; }
+.trk-act { display: flex; gap: 6px; flex-wrap: wrap; }
+.trk-act .btn { min-height: 44px; padding: 6px 12px; }
+.trkq { flex-wrap: wrap; margin: 8px 0; }
+.routebtn.trkrec { flex: 0 0 auto; color: #dc2626; font-weight: 700; justify-content: center; }
+.routebtn.trkrec:disabled { color: var(--muted); }
+#trkMarkIn, #trkName, #trkRename { width: 100%; min-height: 50px; font-size: 17px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); padding: 8px 10px; margin: 6px 0 10px; box-sizing: border-box; }
+
+/* v4.50: จดจุด while parked (src/pts.js) */
+.ptrow[hidden] { display: none; }
+.ptrow .btn { width: 100%; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 18px; font-weight: 700;
+  background: rgba(14, 17, 21, 0.9); color: #fff; border: 2px solid #ffc20e; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+.ptrow .btn small { font-size: 13px; font-weight: 400; opacity: 0.85; }
+.ptk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+.ptk .btn { min-height: 56px; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: left; }
+.ptk .btn i, .ptdot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.ptdot { margin-right: 6px; vertical-align: -1px; }
+#ptOther { width: 100%; margin: 4px 0 10px; }
+#ptText { width: 100%; margin-top: 8px; font-size: 13px; }
+
+/* (v4.54 "ก.") ดูก่อนออก */
+.presum { margin: 0 0 8px; line-height: 1.5; }
+.presum b.num { font-size: 1.1em; }
+.prebtns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.prebtns .btn { flex: 1 1 140px; }
+#btnPre { margin-top: 8px; }

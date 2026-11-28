@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>รู้ทาง 304</title>
+<meta name="description" content="นำทางรถบรรทุก เส้นรอบโคราช: 304 นครราชสีมา–ปักธงชัย–กบินทร์บุรี–ศรีราชา · ทล.2 สระบุรี–นครราชสีมา · ทล.24 สีคิ้ว–โชคชัย แผนที่ถนน ความเร็วแนะนำ ทางชัน จุดเกิดเหตุ และระยะวิ่งจากน้ำมันที่เหลือ">
+<meta name="theme-color" content="#0f1215">
+<meta name="color-scheme" content="dark light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="รู้ทาง">
+<link rel="preload" href="fonts/chakra-petch-thai-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-thai-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=4.72.0">
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-in">
+    <span class="logo">รู้ทาง</span><span class="shield" id="shield">304</span>
+    <span class="rt" id="routeTitle">ปักธงชัย → กบินทร์บุรี</span>
+    <button class="iconbtn" id="flip" type="button" aria-label="สลับทิศทาง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v15"/><path d="M3.5 15.5L7 19l3.5-3.5"/><path d="M17 20V5"/><path d="M13.5 8.5L17 5l3.5 3.5"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="upd" id="updBox" hidden><span>มีเวอร์ชันใหม่</span><button class="btn" type="button" data-act="reload">โหลดใหม่</button></div>
+
+  <!-- ===================== DRIVE ===================== -->
+  <section id="tab-drive" class="tab" aria-label="ขับ">
+    <div class="stage" id="stage">
+      <canvas id="view" aria-label="ภาพถนนข้างหน้า ลากขึ้นลงเพื่อเลื่อนดู"></canvas>
+      <button class="banner" id="banner" type="button" data-level="ok">
+        <span class="b-icon" id="bIcon"></span>
+        <b class="b-title" id="bTitle"></b>
+        <span class="b-when" id="bWhen"></span>
+        <span class="b-line" id="bLine"></span>
+      </button>
+      <div class="chips">
+        <span class="kmpost" id="kmChip" title="หลักกิโลเมตรโดยประมาณ"><small id="kmRoad">ทางหลวง 304</small><span class="kmline"><small>กม.</small><b id="kmNum">272</b></span><small class="kmamp" id="kmAmp" hidden></small></span>
+        <span class="gradechip" id="gradeChip" hidden></span>
+        <button class="fuelchip" id="fuelChip" type="button" aria-label="น้ำมันและระยะวิ่ง"></button>
+      </div>
+      <div class="fabs">
+        <button class="fab" id="btnMute" type="button" aria-label="ปิดหรือเปิดเสียงเตือน" hidden></button>
+        <button class="fab" id="btnMap" type="button" aria-label="แผนที่ เลือกที่จะไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+        <button class="fab" id="btnList" type="button" aria-label="สิ่งที่จะเจอข้างหน้า" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6v.1M4.5 12v.1M4.5 18v.1"/></svg></button>
+        <button class="fab help" id="btnHelp" type="button" aria-label="รถเสีย หาช่าง และส่งตำแหน่ง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17v3h3l5.5-5.5a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.5-.7-.7-2.5z"/></svg><span>รถเสีย</span></button>
+      </div>
+      <div class="cluster">
+        <div class="signcol"><div class="recsign" id="recSign" title="ความเร็วแนะนำ"><b id="recNum">60</b></div><span class="gearplate" id="gearBadge" hidden></span></div>
+      </div>
+      <div class="spd" id="spdBox" data-state="idle" hidden><b id="spdNow">–</b><span id="spdUnit">กม./ชม.</span></div>
+      <span class="gpstag" id="gpsTag" hidden></span>
+      <div class="brchip" id="brChip" hidden></div>
+      <div class="brchip own" id="tnChip" hidden></div>
+      <div class="dock">
+        <div class="ptrow" id="ptRow" hidden><button type="button" class="btn" id="ptBtn" aria-label="จดจุดนี้ เช่น ไฟแดง ด่าน หลุม">＋ จดจุดนี้<small>ไฟแดง · ด่าน · หลุม · อื่นๆ</small></button></div>
+        <div class="trkbar" id="trkBar" hidden></div>
+        <div class="coastbox" id="coastBox" role="status" hidden></div>
+        <div class="strip" title="ขึ้นลง 5 กม. ที่ผ่านมาและ 5 กม. ข้างหน้า"><canvas id="ahead" aria-label="กราฟขึ้นลง 5 กิโลเมตรที่ผ่านมาและ 5 กิโลเมตรข้างหน้า"></canvas></div>
+        <div class="guide-row">
+          <div class="guide" id="guide"><span class="g-place" id="gPlace">กบินทร์บุรี</span><span class="g-dist"><b class="num" id="gDist">107</b> กม.</span><span class="g-eta" id="gEta"></span></div>
+          <button class="go" type="button" id="btnStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><span id="goLabel">เริ่มขับ</span></button>
+          <button class="stop" type="button" id="btnStop" aria-label="กดค้าง 1 วินาทีเพื่อหยุดนำทาง" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 2.5h7.4l5.8 5.8v7.4l-5.8 5.8H8.3l-5.8-5.8V8.3z"/></svg><span>หยุด</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="below">
+      <section class="trip" id="tripIdle" aria-labelledby="hTrip">
+        <h2 id="hTrip">ก่อนออกรถ</h2>
+        <div class="trip-row" id="whereRow"><span class="tlabel">ไปไหน</span><button type="button" class="routebtn where" id="whereBtn" aria-label="ไปไหน แตะเพื่อเลือกที่จะไป"></button></div>
+        <button type="button" class="vehsum" id="vehSum" aria-label="รถและของที่บรรทุก แตะเพื่อเปลี่ยน"></button>
+        <div class="trip-row" id="routeRow"><span class="tlabel">เส้น</span><button type="button" class="routebtn" id="routeBtn" aria-label="เส้นทาง แตะเพื่อเลือกเส้นประจำ"></button></div>
+        <div class="trip-row" id="destRow" hidden><span class="tlabel">ไปถึง</span><div class="seg2" id="destSeg" role="group" aria-label="ปลายทาง"></div></div>
+        <div class="trip-row" id="trkRow"><span class="tlabel">จำทาง</span><button type="button" class="routebtn trkrec" id="trkRecBtn" aria-label="เริ่มจำเส้นทาง">● จำทาง</button><button type="button" class="routebtn" id="trkBtn" aria-label="เส้นที่จำไว้ ขับตาม เปลี่ยนชื่อ ลบ">เส้นที่จำไว้</button></div>
+        <div class="trip-row" id="ptIdleRow"><span class="tlabel">จุดที่จด</span><button type="button" class="routebtn" id="ptListBtn" aria-label="จุดที่จดไว้ เช่น ไฟแดง ด่าน ลบ ส่งให้ทีม">จุดที่จดไว้</button></div>
+        <div class="trip-row" id="poiRow" hidden><span class="tlabel">ไปส่ง</span><button type="button" class="routebtn" id="poiBtn" aria-label="ที่ไปส่งระหว่างทาง แตะเพื่อเลือก"></button></div>
+        <div class="trip-row"><span class="tlabel">รถ</span><div class="seg2 seg3" role="group" aria-label="น้ำหนักรถ"><button type="button" data-load="full">บรรทุก</button><button type="button" data-load="half">ครึ่งคัน</button><button type="button" data-load="empty">รถเปล่า</button></div></div>
+        <div class="trip-row"><span class="tlabel">น้ำมัน</span><div class="gaugerow" id="gaugeIdle"></div></div>
+        <div class="trip-row"><span class="tlabel">ขับมา</span><div class="seg2 seg4" role="group" aria-label="ขับมาแล้วกี่ชั่วโมงก่อนเปิดแอป"><button type="button" data-drove="0">0 ชม.</button><button type="button" data-drove="1">1 ชม.</button><button type="button" data-drove="2">2 ชม.</button><button type="button" data-drove="3">3 ชม.</button></div></div>
+        <div class="rangebox" id="rangeIdle"></div>
+        <ul class="tripfacts" id="tripFacts" hidden></ul>
+        <div class="tripnotes" id="tripNotes" hidden></div>
+        <button class="btn" type="button" id="btnPre">ดูก่อนออก · ทั้งเส้น จุดอันตราย ปั๊ม สะพานต่ำ</button>
+        <button class="btn" type="button" id="btnDemo">ทดลองขับจำลอง ดูว่าแอปเตือนอะไรบ้าง</button>
+        <p class="note" id="previewNote" hidden>หน้านี้เป็นตัวอย่าง ใช้ GPS ไม่ได้ ปุ่มเริ่มขับจะเป็นการขับจำลอง</p>
+      </section>
+      <p class="err" id="dvNote" hidden></p>
+      <p class="note" id="dvVoice" hidden></p>
+
+      <section class="card" aria-labelledby="hUp">
+        <h2 id="hUp">ข้างหน้า</h2>
+        <ol class="uplist" id="upList"></ol>
+      </section>
+
+      <details class="card fold" id="stAll">
+        <summary><span>ปั๊มและจุดพัก</span><span class="note" id="stCount"></span></summary>
+        <div class="seg" role="group" aria-label="กรองปั๊ม"><button class="pill" type="button" data-stf="all">ทั้งหมด</button><button class="pill" type="button" data-stf="gas">แก๊ส</button><button class="pill" type="button" data-stf="rest">จุดพัก</button></div>
+        <div class="stlist" id="stList"></div>
+      </details>
+
+      <details class="card fold" id="incBox">
+        <summary><span>ข่าวอุบัติเหตุบนเส้นนี้</span><span class="note" id="incCount"></span></summary>
+        <p class="note" id="incStats"></p>
+        <div class="seg" role="group" aria-label="กรองข่าว"><button class="pill" type="button" data-incf="all">ทั้งหมด</button><button class="pill" type="button" data-incf="truck">รถบรรทุก</button><button class="pill" type="button" data-incf="near">ใกล้ตรงนี้</button></div>
+        <div class="inclist" id="incList"></div>
+        <button class="btn" id="incMore" type="button" hidden>แสดงเพิ่ม</button>
+      </details>
+
+      <div class="dv-install" id="dvInstall" hidden><span>ติดตั้งลงหน้าจอ ใช้ได้ตอนไม่มีเน็ต</span><button class="btn" type="button" data-act="install">ติดตั้ง</button></div>
+    </div>
+  </section>
+
+  <!-- ===================== MY TRUCK ===================== -->
+  <section id="tab-car" class="tab" aria-label="รถของฉัน" hidden>
+    <section class="card" aria-labelledby="hVeh">
+      <h2 id="hVeh">รถของฉัน</h2>
+      <div class="vehgrid">
+        <label class="field"><span>ยี่ห้อ</span><select id="vBrand"></select></label>
+        <label class="field" id="modelField"><span>รุ่น</span><select id="vModel"></select></label>
+        <label class="field" id="clsField" hidden><span>ประเภทรถ</span><select id="vCls"><option value="6w">6 ล้อ</option><option value="10w">10 ล้อ</option><option value="tractor">หัวลาก</option></select></label>
+      </div>
+      <div class="rangecard" id="rangeCard"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hTank">
+      <h2 id="hTank">ถังและเกจ</h2>
+      <div class="seg" role="group" aria-label="เชื้อเพลิง"><button class="pill" type="button" data-fuel="diesel">ดีเซล</button><button class="pill" type="button" data-fuel="ngv">NGV</button><button class="pill" type="button" data-fuel="lpg">LPG</button></div>
+      <label class="field"><span>ความจุถัง (<span id="tankU">ลิตร</span>)</span><input id="tankIn" type="number" inputmode="numeric" min="20" max="3000"></label>
+      <p class="note"><span id="tankNote"></span> <button type="button" class="linkbtn" id="tankReset" hidden>ใช้ค่าตามรุ่น</button></p>
+      <div class="field"><span>เกจน้ำมันรถคุณมีกี่ขีด</span><div class="stepper"><button type="button" id="barsMinus" aria-label="ลด">−</button><b class="num" id="barsN">8</b><button type="button" id="barsPlus" aria-label="เพิ่ม">+</button></div></div>
+    </section>
+
+    <section class="card" aria-labelledby="hLoad">
+      <h2 id="hLoad">ของที่บรรทุก</h2>
+      <div class="seg" role="group" aria-label="ชนิดสินค้า"><button class="pill" type="button" data-cargo="dry">ของแห้ง</button><button class="pill" type="button" data-cargo="liquid">น้ำมัน / ของเหลว</button></div>
+      <div class="seg" id="trailerRow" role="group" aria-label="หางพ่วง"><button class="pill" type="button" data-trailer="0">ไม่ลากหาง</button><button class="pill" type="button" data-trailer="1">ลากหางพ่วง</button></div>
+      <div class="field vhfield"><span id="vhCap">รถสูงเท่าไร รวมของ (ใช้เตือนสะพานเตี้ย)</span>
+        <div class="seg2 seg3 vhjob" id="vhJobRow" role="group" aria-label="ของแห้งบรรทุกแบบไหน"><button type="button" data-vhjob="">ตู้ทึบ/คอก<small></small></button><button type="button" data-vhjob="box">คอนเทนเนอร์<small></small></button><button type="button" data-vhjob="hc">ตู้สูง HC<small></small></button></div>
+        <input id="vhIn" type="number" inputmode="decimal" min="1.5" max="6" step="0.1" aria-labelledby="vhCap"></div>
+      <p class="note" id="vhNote"></p>
+    </section>
+
+    <section class="card" aria-labelledby="hSound">
+      <h2 id="hSound">เสียงเตือน</h2>
+      <div class="seg" role="group" aria-label="แบบเสียงเตือน"><button class="pill" type="button" data-voice="beep">ติ๊ดอย่างเดียว</button><button class="pill" type="button" data-voice="speak">ติ๊ด แล้วพูดภาษาไทย</button></div>
+      <p class="note">ดังครั้งเดียวเมื่อเริ่มเข้าช่วงที่ต้องระวัง เรื่องน้ำมันเตือนไม่เกิน 2 ครั้งต่อการเติมหนึ่งครั้ง กดปิดเสียงไว้ ยังติ๊ดเบาๆ ครั้งเดียวเมื่อเข้าช่วงอันตราย ลองกดฟังก่อนออกรถ</p>
+      <h3 class="sub">ก่อนถึงไฟแดง</h3>
+      <div class="seg" role="group" aria-label="แนะนำปล่อยไหลก่อนไฟแดง"><button class="pill" type="button" data-coast="on">บอกจุดถอนคันเร่ง</button><button class="pill" type="button" data-coast="off">ไม่ต้องบอก</button></div>
+      <p class="note">แอปคิดจากความเร็ว น้ำหนักรถ และเนินถึงไฟ ว่าควรถอนคันเร่งตรงไหน ให้รถไหลในเกียร์ไปเหลือราว 35 กม./ชม. ตอนถึงไฟ ถ้าไฟแดงก็เบรกน้อย ไม่ทิ้งน้ำมันที่เร่งมา ถ้าไฟเขียวก็เสียเวลาไม่กี่วินาที ห้ามเข้าเกียร์ว่าง</p>
+      <button class="btn big" type="button" id="btnTestSound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>ทดสอบเสียง</button>
+      <p class="note" id="soundState"></p>
+    </section>
+
+    <section class="card" aria-labelledby="hTheme">
+      <h2 id="hTheme">สีหน้าจอ</h2>
+      <div class="seg" role="group" aria-label="สีหน้าจอ"><button class="pill" type="button" data-themepref="auto">ตามเวลา</button><button class="pill" type="button" data-themepref="light">กลางวัน</button><button class="pill" type="button" data-themepref="dark">กลางคืน</button></div>
+      <p class="note">ตามเวลา: 6 โมงเช้าถึง 6 โมงเย็นเป็นจอสว่าง นอกนั้นเป็นจอมืด ไม่แยงตาตอนกลางคืน</p>
+    </section>
+
+    <section class="card" aria-labelledby="hSave">
+      <h2 id="hSave">ประหยัดแบต</h2>
+      <div class="seg" role="group" aria-label="ประหยัดแบต"><button class="pill" type="button" data-savepref="auto">อัตโนมัติ</button><button class="pill" type="button" data-savepref="on">เปิด</button><button class="pill" type="button" data-savepref="off">ปิด</button></div>
+      <p class="note">อัตโนมัติ: แบตต่ำกว่า 20% และไม่ได้ชาร์จ ภาพถนนวาดช้าลง เครื่องร้อนน้อยลง แบตอยู่นานขึ้น · เสียงเตือนเหมือนเดิม</p>
+      <p class="note" id="saveNow"></p>
+    </section>
+
+    <details class="card fold">
+      <summary><span>ตั้งค่าเพิ่มเติม</span></summary>
+      <div class="grid2">
+        <label class="field"><span>ความเร็วสูงสุดรถคันนี้</span><input id="vMaxIn" type="number" inputmode="numeric" step="5"></label>
+        <span></span>
+        <label class="field"><span>ทางชันมาก บรรทุก</span><input id="t_steepFull" type="text" inputmode="numeric"></label>
+        <label class="field"><span>ทางชันมาก รถเปล่า</span><input id="t_steepEmpty" type="text" inputmode="numeric"></label>
+        <label class="field"><span>ทางชันปานกลาง บรรทุก</span><input id="t_midFull" type="text" inputmode="numeric"></label>
+        <label class="field"><span>ทางชันปานกลาง รถเปล่า</span><input id="t_midEmpty" type="text" inputmode="numeric"></label>
+        <label class="field"><span>วิ่งจริงตอนบรรทุก (<span class="rateU"></span>)</span><input id="rateFull" type="number" step="0.1" inputmode="decimal"></label>
+        <label class="field"><span>วิ่งจริงตอนรถเปล่า (<span class="rateU"></span>)</span><input id="rateEmpty" type="number" step="0.1" inputmode="decimal"></label>
+      </div>
+      <p class="err" id="cfgErr" hidden></p>
+      <button class="btn" type="button" id="cfgReset">คืนค่าตั้งต้น</button>
+    </details>
+
+    <section class="card" aria-labelledby="hInstall">
+      <h2 id="hInstall">ติดตั้งลงหน้าจอ</h2>
+      <div id="installBox"></div>
+      <p class="note" id="offState"></p>
+    </section>
+
+    <details class="card fold">
+      <summary><span>ข้อมูลมาจากไหน</span></summary>
+      <ul class="tips">
+        <li>ทางชัน: วัดความชันทุก 500 ม. ชัน 6% ขึ้นไป = ชันมาก ใช้เกียร์ต่ำ, ชัน 3% ยาว 1 กม. ขึ้นไป = ชันปานกลาง บอกแค่ความเร็ว</li>
+        <li>ความเร็วสูงสุดตามกฎกระทรวง พ.ศ. 2564 รถบรรทุก / หัวลากและลากหาง: ในเขตเทศบาลนครหรือเมือง 60 / 45 · นอกเขต ถนน 2 เลนขึ้นไปต่อทิศมีเกาะกลาง 90 / 65 · ถนนอื่น 80 / 55 · ทางคู่ขนาน 60 / 45 ทุกเขต · ป้ายในแอปไม่เกินนี้ · ป้ายที่ลดเพราะชนิดถนนไม่มีเสียงเตือนเพิ่ม</li>
+        <li>ความเร็วสูงสุดรถคันนี้ (ตั้งค่าเพิ่มเติม): ขึ้นถึงค่านี้ ช่องความเร็วเป็นสีเหลืองและดังติ๊ดครั้งเดียว เกินไป 3 กม./ชม. เป็นสีแดงและพูด "ช้าลง" · ติ๊ดอีกได้เมื่อลดลงต่ำกว่าค่านี้ 3 กม./ชม. แล้ว</li>
+        <li>ชนิดถนนจากจำนวนเลนและเกาะกลางของกรมทางหลวง (ปี 2568) และทางคู่ใน OpenStreetMap · 4 เลนที่ไม่มีเกาะกลางทั้งสองแหล่ง หัวลากใช้ 55 ไว้ก่อน (ช่วงสั้นกว่า 300 ม. ระหว่างช่วงมีเกาะ นับเป็นมีเกาะ) · ทางลาดที่แยกจากถนนหลัก หัวลากใช้ 55 · ช่วงที่กรมทางหลวงไม่มีข้อมูล แต่ OpenStreetMap เป็นทางเดียวสองทิศ หัวลากใช้ 55 · ช่วงไม่มีข้อมูลอื่น (เช่น 304/331) ใช้แบบมีเกาะกลาง · หัวลากกับหางกึ่งพ่วงนับเป็นรถลากจูง · ป้ายข้างทางต่ำกว่า ทำตามป้าย</li>
+        <li>ระยะวิ่ง: ขนาดถังจากสเปกผู้ผลิต อัตราวิ่งเป็นค่าเฉลี่ยของรถประเภทนั้นที่ความเร็วสูงสุดของรถ · คิดตามทางขึ้นลงเขา น้ำหนัก ความเร็ว และไฟแดง · เผื่อ 5% จนเติมจริงครบ 3 ครั้ง (หัวลากบรรทุกเผื่อมากกว่านี้) · "ครึ่งคัน" ใช้คิดน้ำมันอย่างเดียว ป้ายความเร็วและเบรกคิดแบบบรรทุก · เป็นค่าประมาณ</li>
+        <li>เวลาถึง: คิดจากความเร็วแนะนำของแต่ละช่วง ยังไม่รวมรถติดและเวลาพัก</li>
+        <li>ตำแหน่ง GPS ใช้ในเครื่องเท่านั้น ไม่ส่งไปที่ไหน</li>
+        <li id="sigLogLine"></li>
+        <li>จุดอันตราย: กรมทางหลวงบันทึก 10 เหตุขึ้นไปในครึ่งกิโล ใน 5 ปี ขาเดียวกัน · โค้งอันตราย: 5 เหตุขึ้นไปบนโค้งเดียว · เหตุรถบรรทุกราว 7 ใน 10 เกิดนอกจุดเหล่านี้ ไม่มีคำเตือนไม่ได้แปลว่าปลอดภัย</li>
+        <li>ไฟแดงหลังโค้ง: ไฟจราจรจาก OpenStreetMap และบางแยกจากกรมทางหลวง (ข้อมูลปี 2568 และข่าวแขวงทางหลวง) ยังลงไว้ไม่ครบทุกแยก ไม่มีคำเตือนไม่ได้แปลว่าไม่มีไฟ</li>
+        <li>ทางรถไฟตัดถนน: ตำแหน่งจาก OpenStreetMap ชื่อบางจุดจากกรมทางหลวง ขึ้นป้ายบนจอ ไม่มีเสียง · แอปไม่รู้ว่ามีไม้กั้นหรือไฟไหม ดูป้าย สัญญาณ และไม้กั้นเสมอ</li>
+        <li>ด่านชั่งน้ำหนัก: ตำแหน่งจากกรมทางหลวง ขึ้นป้ายสีน้ำเงินก่อนถึง 1 กม. และดังติ๊ดครั้งเดียว ด่านที่ยังไม่รู้ว่าอยู่ฝั่งไหนขึ้นทั้งสองขา ให้ดูป้ายหน้าด่าน</li>
+        <li>ชื่ออำเภอใต้หลัก กม.: ขอบเขตอำเภอจาก OpenStreetMap ถนนที่วิ่งตามแนวเขตอาจขึ้นชื่ออำเภอข้างเคียง</li>
+        <li>ภาพถนน: ทางแยก สะพาน ทางลอด ไฟจราจร และทางรถไฟ วาดจาก OpenStreetMap ไม่มีเสียง · บางแห่งอาจยังลงไว้ไม่ครบ · จำนวนเลนจากข้อมูลผิวทางของกรมทางหลวง (ปี 2568) รถอยู่เลนซ้ายสุด · ช่วงที่ยังไม่มีข้อมูล (เช่น 304/331) วาด 2 เลนต่อทิศ</li>
+        <li>วงเวียนที่ไม่มีไฟจราจร: ให้รถที่อยู่ในวงเวียนทางขวาไปก่อน ตามกฎจราจร · ถ้ามีไฟหรือป้าย ทำตามไฟและป้าย</li>
+        <li>ปั๊มในเครือ บจก. พี โอ ออยล์: ชื่อและที่ตั้งจาก Longdo Map และ Wongnai (สาขา 1 จักราช กับรังกาใหญ่ไม่มีใน OpenStreetMap) · ไปไหน พิมพ์ "พีโอ" · ปั๊มทุกปั๊มเลือกเป็นที่ไปส่งได้</li>
+        <li>คลังน้ำมัน: คลัง TPN บ้านไผ่ ยังไม่รู้ทางเข้าคลัง ไปไหนพิมพ์ "TPN" แอปพาถึงบ้านไผ่บน ทล.2 · คลัง ปตท. สระบุรี (เสาไห้) ช่วงจาก ทล.2 กม. 0 ถึงคลังราว 12 กม. ไม่อยู่ในแอป ดูป้ายเอง</li>
+        <li>ทล.226 สุรินทร์–ศรีสะเกษ–อุบลฯ: ผ่านในเมืองศรีสะเกษตามถนนกสิกรรมและถนนอุบล (ทางเลี่ยงคือ ทล.294) · จบที่แยกคำน้ำแซบ วงแหวนอุบล ทล.231 เพราะในวารินชำราบถนนลอดใต้ทางรถไฟสูงแค่ 2.5 เมตร</li>
+        <li>ปั๊มเอสโซ่เดิม: บางจากซื้อกิจการเอสโซ่ในไทยปี 2566 และทยอยเปลี่ยนป้าย แอปจึงเรียก "บางจาก (เดิมเอสโซ่)" ยังไม่ได้ตรวจป้ายจริงทีละปั๊ม</li>
+        <li>ห้ามเปลี่ยนเลน เนินกลางดง ทล.2 กม. 35+770–39+800: ข้อบังคับหัวหน้าเจ้าพนักงานจราจรจังหวัดนครราชสีมา ประกาศในราชกิจจานุเบกษา 18 พ.ย. 2568</li>
+        <li>แอปไม่รู้งานซ่อมทาง การปิดช่องทาง ข้อห้ามรถบรรทุกในเมือง หรือช่องทางพิเศษที่ตำรวจเปิดช่วงเทศกาล ดูป้ายและตำรวจเสมอ</li>
+        <li>ทั้งหมดเป็นคำแนะนำ ใช้คู่กับป้ายจราจรและประสบการณ์ของคุณ</li>
+      </ul>
+      <p class="note" id="sources"></p>
+    </details>
+    <p class="note center">รู้ทาง เวอร์ชัน <span id="appVer"></span><span id="dataAsof"></span></p>
+  </section>
+</main>
+
+<div class="wiz" id="wiz" role="dialog" aria-modal="true" aria-labelledby="wizQ" hidden>
+  <div class="wiz-top"><button type="button" class="linkbtn" id="wizBack">‹ ย้อนกลับ</button><span class="wiz-brand">รู้ทาง · ตั้งค่ารถ</span><button type="button" class="linkbtn" id="wizSkip">ข้าม</button></div>
+  <h2 class="wiz-q" id="wizQ"></h2>
+  <div class="wiz-body" id="wizBody"></div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card" role="dialog" aria-modal="true"><div id="sheetBody"></div><button class="btn big wide" type="button" data-close>ปิด</button></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<nav class="tabbar" aria-label="เมนูหลัก">
+  <button type="button" id="tb-drive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.4 10.6h6.3M14.3 10.6h6.3M12 14.4V21"/></svg><span>ขับ</span></button>
+  <button type="button" id="tb-car"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3.5 3.5v3h-7.5"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>รถของฉัน</span></button>
+</nav>
+
+<script src="data.js?v=4.72.0"></script>
+<script src="app.js?v=4.72.0"></script>
+</body>
+</html>
