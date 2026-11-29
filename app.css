@@ -124,6 +124,16 @@ body.driving .chips, body.driving .gpstag { --top-inset: env(safe-area-inset-top
 .kmpost b { font-family: var(--font-display); font-size: 22px; }
 .gradechip { pointer-events: auto; align-self: center; font-family: var(--font-display); font-weight: 700; font-size: 16px; background: rgba(14, 17, 21, 0.82); color: #fff; border-radius: 99px; padding: 4px 11px; }
 .gradechip.steep { background: var(--sign-red); }
+/* (v4.74) no fuel: the chip is the escape-ramp sign only */
+#fuelChip:not([data-lvl="ramp"]) { display: none !important; }
+body.vt-car .coastui, body.vt-moto .coastui, body.vt-car .coastui + .note, body.vt-moto .coastui + .note { display: none; } /* (v4.74) */
+.seg2.seg3.vtseg { grid-template-columns: 1fr 0.85fr 1.25fr; } .vtseg button { font-size: 15px; padding: 0 2px; letter-spacing: -0.2px; white-space: nowrap; } /* (v4.74) "จักรยานยนต์" fits at 360 px */
+/* (v4.74) the stops in "ไปไหน" */
+.te-via { display: flex; align-items: center; gap: 10px; }
+.te-via .te-t { flex: 1; min-width: 0; }
+.te-dot.te-v { background: var(--sign-yellow); }
+.te-x { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 22px; line-height: 1; flex: none; }
+.wbtn-via { margin-top: 8px; }
 .fuelchip { pointer-events: auto; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: rgba(14, 17, 21, 0.85); color: #fff; border: 0; border-radius: 99px; padding: 6px 13px; min-height: 40px; font-family: var(--font-display); font-weight: 600; font-size: 16px; }
 .fuelchip svg { width: 18px; height: 18px; }
 .fuelchip[data-lvl="warn"] { background: var(--sign-yellow); color: var(--ink); }
@@ -599,6 +609,7 @@ body.moving .gearplate.word { display: none; }
 #vehSum { order: 4; }
 #tripIdle > .trip-row { order: 5; }
 #tripIdle > #whereRow { order: 1; }
+#tripIdle > #stopRow, #tripIdle > #vtRow, #tripIdle > #loadRow { order: 1; } /* (v4.74) the stops, the vehicle and its load under "ไปไหน" */
 #rangeIdle { order: 6; }
 #btnDemo, #previewNote { order: 9; }
 body.plantrip #routeRow, body.plantrip #destRow { display: none !important; }

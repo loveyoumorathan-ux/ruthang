@@ -76,7 +76,9 @@
     // has the real road for the turn (NET.joints, tools/net_joints.py: OSRM's route through the interchange), an edge is driven only up to
     // where that road leaves it ("o") and the next from where it joins ("i"), with the joint's line in between; elsewhere a straight piece
     var segs = [], pts = [], endD = 0, i, n0 = R.path.length, lo = [], hi = [], jp = [], ju = [];
-    R.path.forEach(function (pe, k) { lo[k] = 0; hi[k] = NET.edges[pe[0]].L; jp[k] = null; ju[k] = 0; });
+    R.path.forEach(function (pe, k) { lo[k] = 0; hi[k] = NET.edges[pe[0]].L; jp[k] = null; ju[k] = 0;
+      // (v4.74) a stop of "ไปไหน": the way drives the section up to it or on from it only ([id, dir, lo, hi], src/ui.js wayVia)
+      if (pe.length > 3) { lo[k] = Math.max(0, Math.min(+pe[2] || 0, hi[k])); hi[k] = Math.max(lo[k], Math.min(+pe[3], hi[k])); } });
     for (i = 1; i < n0; i++) {
       var pa = R.path[i - 1], pb = R.path[i], J = jointFor(pa, pb, back);
       if (!J) continue;
@@ -1198,7 +1200,7 @@
   // =====================================================================
   // core: route geometry, vehicle, grades, alerts, fuel, accidents
   // =====================================================================
-  const APP_VERSION = "4.73.0";
+  const APP_VERSION = "4.74.0";
   const PREVIEW = !!window.RT_PREVIEW; // web preview inside claude.ai: no GPS, no install
   const $ = id => document.getElementById(id);
 
@@ -1314,6 +1316,7 @@
   const S = {
     dir: store.get("dir", "S") === "N" ? "N" : "S", pos: 0, tab: "drive",
     view: "2d", load: store.get("load", "full"), cargo: store.get("cargo", "liquid"), trailer: store.get("trailer", "0"),
+    vt: ["truck", "car", "moto"].includes(store.get("vt", "truck")) ? store.get("vt", "truck") : "truck", // (v4.74) a truck, a car or a motorcycle
     vid: store.get("vid", ""), cls: store.get("cls", "10w"), fuel: store.get("fuelType", ""), brand: store.get("brand", ""), // brand kept when the model is not known (v3.1, L6-30)
     incFilter: "all", incAll: false, stFilter: "all",
     vh: store.get("vh", ""), // (v4.24) the truck's height set by the driver (m, as text; "" = the app's for the class and load)
@@ -1405,10 +1408,16 @@
   // (v4.17, line 8 round 2, L8-13 · user 22 Oct 2026 09:49 "9.ข") "ครึ่งคัน" is for the fuel only: the speed plan, the bends, the brakes
   // and the gear plate take half a load as loaded. Kept as load "full" + half "1": an older version opened again reads a loaded truck
   // (it took anything but "full" as empty — the empty speeds down a hill)
-  S.load = S.load === "empty" ? "empty" : store.get("half", "") === "1" ? "half" : "full";
+  // (v4.74, user 29 Nov 2026 13:44 "รถบรรทุก ให้เลือกได้ รถเปล่าและรถหนัก") two loads: half a load is a loaded truck, as its plan was
+  S.load = S.load === "empty" ? "empty" : "full";
   const full = () => S.load !== "empty";
   const half = () => S.load === "half";
   const liquid = () => S.cargo === "liquid";
+  // (v4.74, user 29 Nov 2026 13:44 "เปลี่ยนเป็นเลือกรถบรรทุก รถยนต์ และจักรยานยนต์พอ") a car or a motorcycle: the law's top speed (กฎกระทรวงกำหนด
+  // อัตราความเร็ว พ.ศ. 2564: a car 90, 80 in a town zone; a motorcycle 80 — answer "ตามกฎหมาย"), its bends at its own speed, and none of the
+  // truck's own warnings (grade crawls and the gear plate, truck bans and time zones, weigh stations, heights); the truck is as it was
+  const vtTruck = () => S.vt === "truck";
+  const VT_NAME = { truck: "รถบรรทุก", car: "รถยนต์", moto: "จักรยานยนต์" };
   const drawbar = () => vCls() === "10w" && S.trailer === "1";
   // (v4.24, user 24 Oct 2026 07:20 "เช็คเรื่องระดับความสูงทางรอดใต้สะพานให้ด้วย บางที่ผ่านได้แค่รถเล็ก") the truck's height from the road
   // with its load (m): what the driver set, else the app's for the class and the load (line 2 round 5, L2-34: the high end of each range,
@@ -1441,13 +1450,13 @@
   // it in zoneAt; no lane data (D 304/331) keeps ข้อ 6. The police-declared community zones are not in the app yet (line 4, round 2). Counting a tractor with a semi-trailer as "towing" (s.4(26)) is a reading of the
   // law, the lower and safer one. 80 for a rigid truck and 60 for liquids are the app's own advice, not law; a speed set in the settings cannot go
   // above the legal ceiling.
-  const legalMax = () => vehType() === "rigid" ? 90 : 65;
-  const vMax = () => Math.min(legalMax(), CFG.vMax || (liquid() ? 60 : 80));
+  const legalMax = () => S.vt === "car" ? 90 : S.vt === "moto" ? 80 : vehType() === "rigid" ? 90 : 65;
+  const vMax = () => vtTruck() ? Math.min(legalMax(), CFG.vMax || (liquid() ? 60 : 80)) : legalMax();
   // (v4.58, user 12 Nov 2026 08:46 "จำความเร็วสูงสุดที่ 60 และเตือนเมื่อ -+เกิน 3 กิโลเมตร ต่อชม. เริ่มเตือนเมื่อความเร็วขึ้นไปเเตะ 60 แล้ว")
   // the top speed the driver set (ตั้งค่าเพิ่มเติม): reaching it, one beep and the speed box yellow; over it by more than 3, red and "ช้าลง";
   // the beep again only after dropping 3 under it. None when it is not set (the legal default)
   const CAP_TOL = 3;
-  const capV = () => CFG.vMax ? vMax() : null;
+  const capV = () => !vtTruck() ? vMax() : CFG.vMax ? vMax() : null; // (v4.74) a car's 90 and a motorcycle's 80 as the truck's own top speed
   // town municipalities: 60 for a truck, 45 towing (ข้อ 4). Pak Thong Chai is เทศบาลเมืองเมืองปัก (line 4 round 2: municipal list;
   // OSM relation 21436696); 304 leaves its OSM boundary at d 2.34, rounded up to 2.5. Other towns on this road are tambon
   // municipalities, which ข้อ 4 does not cover, and no declared community zone was found (line 4, round 2)
@@ -1539,7 +1548,7 @@
   const zoneAt = (t, v0) => {
     let v = Infinity, ease = false, to = null, rcap = false; // (v4.11, P22: to = where the step-down ends, [speed, km]) · (v4.17) rcap: the road-type ceiling sets it
     TOWN_ZONES.concat(ZLEAD ? [] : RCAPS).forEach(z => { // (v4.17, line 3 round 14 P55) the warnings' distances without the road-type ceiling
-      const a = Math.min(td(z.d0), td(z.d1)), b = Math.max(td(z.d0), td(z.d1)), lim = vehType() === "rigid" ? z.rigid : z.tow;
+      const a = Math.min(td(z.d0), td(z.d1)), b = Math.max(td(z.d0), td(z.d1)), lim = !vtTruck() ? (z.cap ? Infinity : 80) : vehType() === "rigid" ? z.rigid : z.tow; // (v4.74) a car or a motorcycle: 80 in a town zone, no road-type ceiling under 90
       if (t > b) return;
       if (t >= a) { if (lim < v) { v = lim; to = null; rcap = !!z.cap && lim < v0; } return; }
       if (lim >= v0) return;
@@ -1549,7 +1558,7 @@
     return { v, ease, to, rcap };
   };
   const zoneMax = t => zoneAt(t, vMax()).v;
-  const latA = () => !full() ? 0.22 : liquid() ? 0.15 : 0.18;
+  const latA = () => S.vt === "car" ? 0.3 : S.vt === "moto" ? 0.25 : !full() ? 0.22 : liquid() ? 0.15 : 0.18; // (v4.74) a car's and a motorcycle's bends
   const floor5 = v => Math.max(5, Math.floor(v / 5) * 5);
   const curveSpeed = R => Math.min(vMax(), floor5(Math.sqrt(127 * R * latA())));
   // (v4.17, line 3 round 13 P54) a turn at a junction of 120° or more (Khon Kaen, the slip road off Hwy 2 onto Hwy 12, 124°/131°): 20 at most
@@ -1563,7 +1572,7 @@
   const lowGearSay = () => lowGear() === "ต่ำ" ? "ต่ำ" : lowGear().split("–").map(x => ({ 1: "หนึ่ง", 2: "สอง", 3: "สาม" })[x] || x).join(" หรือ ");
   // a gear plate only where the crawl speed needs gear 2 or lower: loaded trucks at 5–10 km/h.
   // empty trucks crawl at 10–20 km/h, which needs gear 3 or higher (gear 1 would be over 3,000 rpm), so they get the speed only
-  const gearAdvice = tier => tier === "steep" && full();
+  const gearAdvice = tier => tier === "steep" && full() && vtTruck();
   const tierRange = tier => CFG.tiers[tier + (full() ? "Full" : "Empty")];
   // a descent on a multi-lane highway with no check-in stop (Hwy 2 towards Saraburi): the driver picks the speed in a wider range and
   // the lane to match (user, 17 Oct 2026: "อาจจะ 5-30 กม./ชม. ได้ แบบถ้าอยากลงช้าก็อยู่ซ้ายสุด ลงเร็วหน่อยก็ขยับออกมาอีกเลน"; line 3 round 3:
@@ -1692,6 +1701,7 @@
     }
     if (g0 !== null && g1 - g0 >= 0.3 - 1e-9) DESC.push({ t0: g0, t1: g1 });
     // (P57/P62 gsrsGate not called since v4.18: user 14:46 answer 1 "ข" — the heat model stays for the tests and line 3's studies, __rt.GS)
+    if (!vtTruck()) { RUNS = []; DESC = []; } // (v4.74) a car or a motorcycle: no grade crawls, no truck's 2 % descents
     PW.clear(); RXW = null; // (v4.18) the runs and the 2 % descents are new (P57 could close some; not called since v4.18)
   }
   // the crawl speed starts 300 m before a descent (slow down on the flat), but a little way into a climb (let the hill slow the truck)
@@ -2007,7 +2017,8 @@
       out.push({ k: "city", h: "กลับรถใต้สะพานไม่ได้", t: (dt > 0.05 ? "ที่กลับรถเลยทางเข้า " + distText(dt) : "ที่กลับรถแถวทางเข้า") + (ut.x.h ? " สูง " + fmt(ut.x.h, 1) + " ม." : " เป็นทางลอด") + " รถบรรทุกลอดไม่ได้ "
         // (v4.24, line 7 round 24 L7-69) where it turns instead, when the data has it (Ubon's ring road: the roundabout at Dong U Phueng)
         + (alt ? "กลับที่" + alt.n + " เลยไปอีก " + distText(alt.t - td(di.d)) : "หาที่กลับรถอื่น") }); }
-    return out;
+    // (v4.74) a car or a motorcycle: no truck ban, no note for trucks only
+    return vtTruck() ? out : out.filter(n => n.k !== "ban" && !(n.k === "city" && /รถบรรทุก|รถหนัก/.test(n.h + n.t)));
   }
 
   // ---------- accidents ----------
@@ -2228,7 +2239,10 @@
   function setLevelNow(frac) { FS.lv = (tankSize() * frac + useBetween(0, S.pos)) / tankSize(); saveFS(); try { G.fuelAnn = 0; G.fuelNear = false; } catch (e) { /* not driving yet */ } }
   function runsOutAt(t0, left) { const a = Math.max(0, Math.round(t0 * 10)), e = Math.min(NE - 1, Math.round(endT() * 10)), k = fkPlan(); for (let i = a; i <= e; i++) if ((FUSE[i] - FUSE[a]) * k >= left) return i / 10; return null; }
   // the last two pumps (big brands, on the road) before the tank reaches its reserve; earlier pumps are not mentioned
+  // (v4.74, user 29 Nov 2026 13:44 "ตัดเรื่องการคำนวนน้ำมันออกทั้งหมด") no fuel plan: no pump to fill at, no level, no warning, no row
+  const NOFUEL = true;
   function fuelPlan(t) {
+    if (NOFUEL) return { cap: 1, start: 1, reserve: 0, left: 1, out: null, resAt: null, stops: [], ahead: [], pick: null, late: [] };
     const cap = tankSize(), start = cap * FS.lv, reserve = cap * fu().reserve;
     const left = start - useBetween(0, t);
     const out = runsOutAt(t, Math.max(0, left)), resAt = runsOutAt(t, Math.max(0, left - reserve));
@@ -2295,6 +2309,22 @@
   const tzHours = () => liquid() || drawbar() || vCls() === "tractor" ? { r: [[6, 22]], days: [1, 2, 3, 4, 5, 6], txt: "06–22 น. จ.–ส." }
     : vCls() === "6w" ? { r: [[6, 9], [16, 20]], days: [1, 2, 3, 4, 5], txt: "06–09 16–20 น. จ.–ศ." } : { r: [[6, 10], [15, 21]], days: [1, 2, 3, 4, 5], txt: "06–10 15–21 น. จ.–ศ." };
   const tzOn = (h, d) => { const x = d.getHours() + d.getMinutes() / 60; return h.days.includes(d.getDay()) && h.r.some(([a, b]) => x >= a && x < b); };
+  // (v4.74, user 29 Nov 2026 13:44 "เพิ่มจุดแวะพักได้ แบบเลือกจุดหมายได้มากกว่าปลายทางอย่างเดียว" · "ถ้าเลือกรถหนัก ต้องเพิ่มจุดจุดแวะที่เป็นด่านชั่ง
+  // น้ำหนักทุกด่านที่อยู่ทางที่ผ่านไปด้วย") the stops of this trip in trip km: those picked in "ไปไหน" (the plan's stops: the path's element k and
+  // the section's km d where each leg ends, null at a town's node) and, for a loaded truck, every weigh station of this way (and one whose
+  // way is not sure: read off its sign)
+  function planStops() {
+    const P = COR.route && COR.route.plan, sg = (window.NET_ROUTE && window.NET_ROUTE.segs) || [];
+    return ((P && P.stops) || []).map((x, i) => { const s = sg[x.k]; if (!s) return null;
+      const d = x.d == null ? s.end : s.fwd ? s.off + (x.d - s.lo) : s.off + (s.hi - x.d);
+      return { n: x.n, key: x.key, t: td(d), id: "st" + i }; }).filter(Boolean);
+  }
+  function weighStops() {
+    if (!(vtTruck() && full())) return [];
+    return WGH.filter(w => w.d >= 0 && w.d <= L && (w.nc || w.leg === S.dir)).map(w => ({ n: "ด่านชั่ง " + w.n, t: td(w.d), id: "wg" + w.id, wg: true }));
+  }
+  const tripStops = () => planStops().concat(weighStops()).filter(x => x.t >= 0 && x.t <= endT() + 0.02).sort((a, b) => a.t - b.t);
+  const nextTripStop = t => tripStops().find(x => x.t >= t - 0.02) || null;
   function buildAlerts() {
     VIN.clear(); PW.clear(); RXW = null; // the plan may have changed (route, way, truck, load)
     const A = [], g = gearLabel(), gs = lowGearSay();
@@ -2508,6 +2538,24 @@
     { const SG = A.filter(a => /^sg/.test(a.id)).sort((x, y) => x.target - y.target);
       for (let k = 1; k < SG.length; k++) { const a = SG[k - 1], b = SG[k];
         if (b.at < a.target + 0.03 && b.target - (a.target + 0.03) >= vIn(b.target, LEAD.sg).lead - 1e-9) { b.at0 = b.at; b.at = a.target + 0.03; } } }
+    // (v4.74, user 29 Nov 2026 13:44 "แจ้งเตือนก่อนถึงไฟแดงที่ 1 กิโลเมตร และ 500 เมตร"; answer "ไม่พูดซ้อน") every light of this way (OpenStreetMap,
+    // the route's lights each way): a blue banner and its sentence 1 km before it and again 500 m before it. A round that would start before
+    // the light before it is passed (lights less than 1 km / 500 m apart in a town) is left out — never two lights said over each other.
+    // A light past a bend keeps its own warning ("ไฟแดงหลังโค้ง", from where the truck can stop), from 500 m at the latest, in place of its
+    // 500 m round; one inside a crash warning (its sheet and sentence have the light, P8) keeps that one. Said once each (G.spoken)
+    { const LT = (SIG_BY[S.dir] || []).map(d => td(d)).filter(t => t > 0.05 && t <= L + 1e-9).sort((a, b) => a - b);
+      LT.forEach((ts, i) => {
+        const prev = i ? LT[i - 1] + 0.03 : 0, bend = A.find(a => /^sg/.test(a.id) && Math.abs(a.target - ts) < 0.005),
+          hz = !bend && A.find(a => /^hs/.test(a.id) && a.sig && ts >= a.at && ts <= (a.until || a.at) + 0.05);
+        let h0 = ts - 0.5; // where the 500 m round (or the light's own warning) starts
+        if (bend) { if (bend.at > h0 && h0 >= prev - 1e-9) { bend.at0 = bend.at0 || bend.at; bend.at = h0; } h0 = bend.at; }
+        else if (hz) h0 = Math.min(h0, hz.at);
+        else if (h0 >= prev - 1e-9 && h0 >= 0) A.push({ id: "lt" + i + "h", at: h0, until: ts, target: ts, level: "info", icon: "signal", title: "ไฟแดง 500 ม.", head: "ไฟแดง",
+          line: "อีก 500 ม. พร้อมหยุดที่ไฟแดง", steps: ["ไฟจราจรข้างหน้า 500 ม.", "ชะลอ พร้อมหยุดที่เส้นหยุด"], say: "ไฟแดง" });
+        const k0 = ts - 1; if (k0 < prev - 1e-9 || k0 < 0 || k0 >= h0 - 0.05) return;
+        A.push({ id: "lt" + i + "k", at: k0, until: h0, target: ts, level: "info", icon: "signal", title: "ไฟแดง 1 กม.", head: "ไฟแดง",
+          line: "อีก 1 กม. ไฟแดง เตรียมชะลอ", steps: ["ไฟจราจรข้างหน้า 1 กม.", "เตรียมชะลอ ไม่เร่งเข้าไฟ"], say: "ไฟแดง" });
+      }); }
     // level crossings (v4.11; user 18 Oct 2026, answer 2 "ข"): a banner and its sheet only — no voice, no beep (quiet), from where a truck can
     // stop 5 m before the rail as at a red light past a bend, until the back of the truck is over it (line 4 round 6, option ข; no barrier,
     // light or guard known: the "unknown" text set, so nothing on it says there is one, nor when a train comes, nor that it is safe)
@@ -2529,8 +2577,11 @@
     // is not sure (both ways, read off its sign): a blue banner from 1 km before it until the truck is at it, one beep as it comes up (no
     // voice), under any danger or warning. Its row in "ข้างหน้า" as before
     WGH.filter(w => w.d >= 0 && w.d <= L && (w.nc || w.leg === S.dir)).forEach(w => { const t = td(w.d); if (!(t >= 0 && t <= L)) return;
-      A.push({ id: "wg" + w.id, at: Math.max(0, t - 1), until: t + 0.03, target: t, level: "info", icon: "weigh", beep: true,
-        title: "ด่านชั่งน้ำหนัก " + w.n, head: "ด่านชั่ง " + w.n, line: w.nc ? "เข้าด่านตามป้าย" : "ชิดซ้าย เข้าด่าน",
+      // (v4.74) a loaded truck: a stop — said, not a beep ("ต้องเพิ่มจุดแวะที่เป็นด่านชั่งน้ำหนักทุกด่าน")
+      const hv = vtTruck() && full();
+      A.push({ id: "wg" + w.id, at: Math.max(0, t - 1), until: t + 0.03, target: t, level: "info", icon: "weigh", beep: !hv,
+        say: hv ? "แวะด่านชั่งน้ำหนัก " + w.n + " " + (w.nc ? "ดูป้ายหน้าด่าน" : "ชิดซ้าย เข้าด่าน") : undefined,
+        title: (hv ? "แวะด่านชั่ง " : "ด่านชั่งน้ำหนัก ") + w.n, head: "ด่านชั่ง " + w.n, line: w.nc ? "เข้าด่านตามป้าย" : "ชิดซ้าย เข้าด่าน",
         steps: ["รถบรรทุกต้องเข้าด่านชั่งน้ำหนักทุกด่าน", w.nc ? "ยังไม่ยืนยันว่าด่านอยู่ฝั่งไหน ดูป้ายหน้าด่าน" : "ด่านอยู่ฝั่งซ้าย ชิดซ้ายก่อนถึง", "ลดความเร็วตามป้ายในด่าน"] }); });
     // (v4.24, user 24 Oct 2026 07:20 "บางที่ผ่านได้แค่รถเล็ก") a bridge or footbridge over the road lower than the truck (its height, VH_MARGIN
     // 0.15 m to spare; line 6 round 20: the draft's comment said 0.2): a danger warning with its voice from where the truck can stop before it (as for a red light) and 1 km more, to take
@@ -2642,6 +2693,13 @@
         title: "เลี้ยวแคบ", head: "เลี้ยวแคบ", line: "หางตัดโค้ง เลี้ยวกว้าง",
         steps: ["ลดเหลือ " + cSpeed(c) + " ก่อนเลี้ยว", "หางตัดเข้าด้าน" + (c.dir === "L" ? "ซ้าย" : "ขวา") + " ~" + fmt(laneNeed(c.R, c.dir, c.lanes).dR) + " ม.", "เลี้ยวกว้าง ให้หัวรถค่อนไปขอบนอก", c.dir === "L" ? "มองกระจกซ้าย ระวังรถเล็กชิดซ้าย" : "มองกระจกขวา ระวังรถเลนข้างใน"] });
     });
+    // (v4.74) the stops picked in "ไปไหน": a blue banner from 1 km before each, said once
+    planStops().forEach(x => { if (x.t < 0.3 || x.t > endT() + 0.02) return;
+      A.push({ id: x.id, at: Math.max(0, x.t - 1), until: x.t + 0.05, target: x.t, level: "info", icon: "flag", title: "จุดแวะ " + x.n, head: "จุดแวะ", line: x.n,
+        steps: ["จุดแวะที่เลือกไว้ในไปไหน", "แวะแล้วไปต่อตามเส้นทางเดิม"], say: "ถึงจุดแวะ " + x.n }); });
+    // (v4.74) a car or a motorcycle: none of the truck's own (weigh stations, low bridges, truck bans, Bangkok's truck hours and overpasses,
+    // a trailer's cut at a tight turn)
+    if (!vtTruck()) for (let i = A.length - 1; i >= 0; i--) if (/^(wg|clr|notruck|tzone|fly|nt\d)/.test(A[i].id)) A.splice(i, 1);
     return A.sort((a, b) => a.at - b.at);
   }
   // (line 8 round 8, L8-32) a pump's banner runs from where the truck can slow down to turn in (LEAD.pump) to 200 m past the pump, and a
@@ -3322,6 +3380,7 @@
     document.body.classList.toggle("plantrip", !!(COR.route && COR.route.plan));
     renderRoute();
     document.querySelectorAll("[data-load]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.load === S.load)));
+    renderVt();
     bindGauge($("gaugeIdle"));
     if (S.sheet === "fuel") fuelSheet();
   }
@@ -3345,6 +3404,7 @@
     const lo = ALERTS.filter(x => /^clr/.test(x.id) && on(x)), lout = lo.filter(x => x.prio === 2), l0 = lout[0] || lo[0];
     if (l0) out.unshift({ i: "warn", k: lout.length ? "danger" : "warn", t: (lout.length ? "สะพานเตี้ยกว่ารถ " + lout.length : "สะพานเตี้ย เฉียดหลังคา " + lo.length) + " จุด", s: kmLabel(l0.target) + " · สูง " + fmt(l0.h, 1) + " ม. รถ " + fmtH(vehH()) + " ม." });
     const p = fuelPlan(a), o = p.pick || p.late[0];
+    if (!NOFUEL) // (v4.74) no fuel line
     out.push(o ? { i: "fuel", k: p.late.length ? "danger" : "warn", t: "เติม" + fu().word + "ที่ " + shortName(o.s), s: "อีก " + distText(Math.max(0, o.t - a)) + " " + sideText(o.s) }
       : p.out !== null && p.out < b ? { i: "fuel", k: "danger", t: fu().word + "ไม่พอถึง", s: "ไม่มีปั๊ม " + fu().name + " ก่อนหมด" } : { i: "fuel", k: "ok", t: fu().word + "พอถึง ไม่ต้องแวะ" });
     return out.slice(0, 5);
@@ -3362,6 +3422,9 @@
     $("routeBtn").innerHTML = `<span>${nwName(r.n)}<small>ทล.${esc(r.roads)} · ${fmt(L, 0)} กม.</small></span><b>เลือก</b>`;
     const left = Math.max(0, endT() - S.pos);
     const ra = roadsAhead();
+    // (v4.74) the stops of the trip still ahead (picked in "ไปไหน", a loaded truck's weigh stations): a row under "ไปไหน", a tap edits them there
+    const tst = tripStops().filter(x => x.t >= S.pos - 0.02), nW = tst.filter(x => x.wg).length; $("stopRow").hidden = !tst.length;
+    if (tst.length) $("stopBtn").innerHTML = `<span>${nwName(tst.slice(0, 3).map(x => x.n).join(" → ") + (tst.length > 3 ? " …" : ""))}<small>จุดแวะ ${tst.length} จุด${nW ? " · รถหนักแวะด่านชั่ง " + nW + " ด่าน" : ""}</small></span><b>แก้</b>`;
     $("whereBtn").innerHTML = `<span>${nwName(endName())}<small>${/^\d/.test(ra) ? "ทางหลวง " : ""}${esc(ra)} · อีก ${fmt(left, left < 10 ? 1 : 0)} กม.</small></span><b>เปลี่ยน</b>`;
   }
   // the roads from here to the end of the trip, in order (ทล.304 · 24)
@@ -3507,13 +3570,18 @@
   // (v4.37) a truck of 10 wheels or more: the planner keeps off Saraburi's ban where there is another way (NET.ban10)
   // (v4.68) and every truck keeps off the stretches closed to trucks (NET.noTruck, OSM hgv=no) where there is another way
   let BANC = null;
-  const ban10 = () => { const b = (vCls() !== "6w" && NET.ban10) || null, n = NET.noTruck && Object.keys(NET.noTruck).length ? NET.noTruck : null;
+  const ban10 = () => { if (!vtTruck()) return null; /* (v4.74) a car or a motorcycle: no truck bans */ const b = (vCls() !== "6w" && NET.ban10) || null, n = NET.noTruck && Object.keys(NET.noTruck).length ? NET.noTruck : null;
     if (!n) return b; if (!b) return n; if (!BANC || BANC.b !== b) BANC = { b, v: Object.assign({}, b, n) }; return BANC.v; };
   // (v4.59, user 12 Nov 2026 14:01 "สามารถเลือกจุดเริ่มได้ ตอนนี้เลือกได้แค่จุดหมาย") the start picked in "ไปไหน" before the trip — a town, a
   // place or a point of a road on the map: the way is worked out from there, not from the GPS fix or the road view. Every section that
   // leaves it is a way out (o.cands: a town at a junction has several; a place or a point of a road goes either way along its section).
   // Let go when a way is taken from it or by "ใช้ตำแหน่งตอนนี้"; not used while driving (the truck is where it is)
   let START = null;
+  // (v4.74, user 29 Nov 2026 13:44) the stops picked in "ไปไหน" for the next way (places of netPlaces, at most 5, in order); "ไปไหน" opened
+  // again starts from the trip's own stops still ahead
+  let VIA = [];
+  const viaAhead = () => { const all = netPlaces(); return planStops().filter(x => x.t > S.pos + 0.05).map(x => all.find(p => p.key === x.key)).filter(Boolean); };
+  function addVia(pl) { if (!pl) return; if (VIA.length >= 5) { showToast("จุดแวะได้ไม่เกิน 5 จุด"); return; } if (pl.k === "X") { showToast("จุดแวะ: เลือกที่มีชื่อ เช่น เมือง ปั๊ม คลัง"); return; } VIA.push(pl); whereSheet(true); }
   function startOf(pl) {
     const C = [], add = (id, d, dirs) => { const c = C.find(x => x.id === id && Math.abs(x.d - d) < 0.05); if (c) dirs.forEach(z => c.dirs.includes(z) || c.dirs.push(z)); else C.push({ id, d, dirs: dirs.slice() }); };
     (pl.tg || []).forEach(g => {
@@ -3568,6 +3636,36 @@
       best = Object.assign({}, best, { path: best.path.slice(1), at: 0, len: best.len - (eLen(best.path[0][0]) - best.at) - RT_NET.jointsLen(best.path.slice(0, 2)) });
     return best;
   }
+  // (v4.74) the way through the stops: o -> stop 1 -> ... -> pl, each leg as wayTo, one path: a leg after a stop starts on its first section
+  // where the stop is ([id, dir, lo, hi]: src/net.js build), a leg to a stop ends there; the same section the same way on both sides of a
+  // stop is one element (a U-turn at a stop: the section up to it, then back from it). stops: where each leg ends (k: the path's element,
+  // d: the section's km there, null at a town's node), for core.js planStops
+  function wayVia(o, via, pl) {
+    if (!via || !via.length) return wayTo(o, pl);
+    const all_ = via.concat([pl]), seq = [], legs = []; let cur = o;
+    for (let i = 0; i < all_.length; i++) {
+      const w = wayTo(cur, all_[i]); if (!w) return null;
+      if (i < all_.length - 1 && w.len < 0.05) continue; // a stop where the truck already is: no leg (and not a stop)
+      legs.push(w); seq.push(all_[i]);
+      if (i < all_.length - 1) { cur = startOf(all_[i]); if (!cur) return null; }
+    }
+    const path = [], stops = []; let len = 0;
+    const lh = x => { const e = NET.edges[x[0]]; return x.length > 3 ? [x[2], x[3]] : [0, e.L]; };
+    legs.forEach((w, i) => {
+      const P_ = w.path.map(x => x.slice());
+      if (i > 0 && P_.length) { const x = P_[0], e = NET.edges[x[0]], at = w.at || 0; P_[0] = x[1] > 0 ? [x[0], 1, Math.min(at, e.L), e.L] : [x[0], -1, 0, Math.max(0, e.L - at)]; }
+      let sd = null;
+      if (i < legs.length - 1 && w.tg && !w.tg.node && P_.length && w.tg.id === P_[P_.length - 1][0] && !w.onJoint) {
+        const x = P_[P_.length - 1], r = lh(x); P_[P_.length - 1] = x[1] > 0 ? [x[0], 1, r[0], Math.max(r[0], w.tg.d)] : [x[0], -1, Math.min(r[1], w.tg.d), r[1]]; sd = w.tg.d; }
+      if (path.length && P_.length) { const a = path[path.length - 1], b = P_[0];
+        if (a[0] === b[0] && a[1] === b[1]) { const ra = lh(a), rb = lh(b); path[path.length - 1] = [a[0], a[1], Math.min(ra[0], rb[0]), Math.max(ra[1], rb[1])]; P_.shift(); } }
+      P_.forEach(x => path.push(x));
+      if (i < legs.length - 1) stops.push({ key: seq[i].key, n: seq[i].n, k: path.length - 1, d: sd });
+      len += w.len;
+    });
+    const last = legs[legs.length - 1];
+    return Object.assign({}, last, { path, len, at: legs[0].at, stops });
+  }
   // the roads of the way: only the part driven of the first and the last section (v4.6, line 6 L6-52: every row from the depot had "331")
   // (seq: in the order driven, each time it is on it — line 6 round 18)
   const wayRoads = (w, seq) => { const refs = [], n = w.path.length;
@@ -3600,7 +3698,8 @@
     // the way there again
     if (!quiet && pl.k !== "X") mapPtClear(); // (v4.28) another place: the point picked on the map before is let go
     if (!quiet) { G.goal = pl.key; store.set("goal", pl.key); setGoalLeft(0, 0); START = null; }
-    const R = { id: "plan", n: fromName(o) + " – " + pl.n, roads: wayRoads(w).join(" · "), path: w.path, dest: "end", plan: { to: pl.key, n: pl.n } };
+    const R = { id: "plan", n: fromName(o) + " – " + pl.n, roads: wayRoads(w).join(" · "), path: w.path, dest: "end", plan: Object.assign({ to: pl.key, n: pl.n }, w.stops && w.stops.length ? { stops: w.stops } : {}) };
+    if (!quiet) VIA = []; // (v4.74) the stops are the trip's now
     applyRoute(R, { t: w.at, ll: o.gps ? o.ll : null });
     // where it ends on the new line: a town at the far end (the route's end), a town or place on the last edge at its own spot
     if (pl.kind === "poi") setDestPoi(pl.poi);
@@ -3621,6 +3720,7 @@
   // route button at the top has it) and the note of the road numbers are gone; the last 3 places gone to stay under the field
   function whereSheet(again) {
     S.sheet = "where"; let q = "";
+    if (!again) VIA = viaAhead(); // (v4.74) the trip's own stops still ahead
     // not driving yet: ask the phone once where it is (the tap opens the sheet, so a first-time permission question can show)
     const fresh = G.ll && G.fixAt && Date.now() - G.fixAt < 120000;
     if (!again && !fresh && !G.mode && !PREVIEW && window.isSecureContext && "geolocation" in navigator) {
@@ -3634,12 +3734,12 @@
     const rows = () => {
       const words = q.split(/\s+/).map(normQ).filter(Boolean);
       // no word: the last places gone to (3 at most), nothing else
-      if (!words.length) { const l = H.filter(p => !o.key || p.key !== o.key).map(p => ({ p, w: wayTo(o, p) })).filter(x => x.w && x.w.len > 0.3).slice(0, 3);
+      if (!words.length) { const l = H.filter(p => !o.key || p.key !== o.key).map(p => ({ p, w: wayVia(o, VIA, p) })).filter(x => x.w && x.w.len > 0.3).slice(0, 3);
         return l.length ? `<p class="sh-line te-last">ล่าสุด</p>` + l.map(x => rowH(x, words)).join("") : ""; }
       let list = all.filter(p => words.every(w => p.hay.includes(w)));
       if (o.key) list = list.filter(p => p.key !== o.key);
       const named = list.length;
-      list = list.map(p => ({ p, w: wayTo(o, p) }));
+      list = list.map(p => ({ p, w: wayVia(o, VIA, p) }));
       // (line 6 round 19, L6-153; round 17) a place the word names whose way in is where the truck is: a row that says it is here
       const here = list.filter(x => x.p.kind === "poi" && x.p.k !== "G" && (!x.w || x.w.len <= 0.3) && (x.p.tg || []).some(g => g.id === o.id && Math.abs(g.d - o.d) <= 0.3));
       list = list.filter(x => x.w && x.w.len > 0.3);
@@ -3660,8 +3760,10 @@
     openSheet(`<h2>ไปไหน</h2>
       <div class="te">
         <button type="button" class="te-row te-from" id="whereFrom"${G.mode ? " disabled" : ""}><i class="te-dot te-a" aria-hidden="true"></i><span class="te-t"><small>จุดเริ่ม · ${what}</small><b id="whereFromN">จาก ${esc(fromName(o))}${o.gps ? " (ตำแหน่งตอนนี้)" : o.key ? " (จุดเริ่มที่เลือก)" : ""}</b></span>${G.mode ? "" : `<span class="te-chg">เปลี่ยน</span>`}</button>
+${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidden="true"></i><span class="te-t"><small>จุดแวะ ${i + 1}</small><b>${esc(p.n)}</b></span><button type="button" class="te-x" data-unvia="${i}" aria-label="ไม่แวะ ${esc(p.n)}">×</button></div>`).join("")}
         <div class="te-row te-to"><i class="te-dot te-b" aria-hidden="true"></i><input class="poi-q te-q" id="whereQ" type="search" placeholder="พิมพ์ชื่อปลายทาง เช่น โคราช โลตัส" aria-label="ค้นหาปลายทาง" autocomplete="off"></div>
       </div>
+      ${VIA.length < 5 ? `<button type="button" class="btn wide wbtn-via" id="whereVia">＋ เพิ่มจุดแวะ${VIA.length ? "" : " (แวะก่อนถึงปลายทาง)"}</button>` : ""}
       <button type="button" class="btn wide wbtn-map" id="whereMap">${PIN_SVG}ปักหมุดปลายทางบนแผนที่</button>
       <div class="routes" id="whereList">${rows()}</div>`, root => {
       const wf = root.querySelector("#whereFrom");
@@ -3670,7 +3772,35 @@
       const list = root.querySelector("#whereList");
       root.querySelector("#whereQ").addEventListener("input", e => { q = e.target.value; list.innerHTML = rows(); });
       list.addEventListener("click", e => { const h_ = e.target.closest("[data-here]"); if (h_) { const pl = all.find(p => p.key === h_.dataset.here); closeSheet(); showToast((pl ? pl.n + " " : "") + "อยู่ใกล้ตรงนี้แล้ว" + (pl && pl.nv ? "\nทางเข้ายังไม่ได้ตรวจ ดูป้ายจริง" : "")); return; }
-        const b = e.target.closest("[data-where]"); if (!b) return; const pl = all.find(p => p.key === b.dataset.where), w = pl && wayTo(o, pl); if (!w) return; closeSheet(); goWay(w, pl, o); });
+        const b = e.target.closest("[data-where]"); if (!b) return; const pl = all.find(p => p.key === b.dataset.where), w = pl && wayVia(o, VIA, pl); if (!w) return; closeSheet(); goWay(w, pl, o); });
+      root.querySelectorAll("[data-unvia]").forEach(b => b.addEventListener("click", () => { VIA.splice(+b.dataset.unvia, 1); whereSheet(true); }));
+      const wv = root.querySelector("#whereVia"); if (wv) wv.addEventListener("click", () => viaSheet());
+    });
+  }
+  // (v4.74) "จุดแวะ": a place to stop at on the way — a name typed or a pin on the map (a place with a name); back to "ไปไหน"
+  function viaSheet() {
+    S.sheet = "via"; let q = ""; const all = netPlaces(), TP_ = NET.pv || {};
+    const what = p => p.kind === "town" ? "เมือง" + (TP_[p.n] ? " · จ." + TP_[p.n] : "") : (p.k === "G" ? "ปั๊ม" : "ที่ส่งของ") + (p.town ? " · " + String(p.town).replace(/\s*\([^)]*\)\s*$/, "") : "");
+    const rows = () => {
+      const words = q.split(/\s+/).map(normQ).filter(Boolean); if (!words.length) return "";
+      // (as ไปไหน's: a town whose name starts with the word first, a junction named "(… กม. …)" or "สุดทาง" after the towns)
+      const deadEnd = p => p.kind === "town" && (/^สุดทาง /.test(p.n) || / \([^()]*(สุดทาง|กม\.)[^()]*\)$/.test(p.n));
+      const wst = p => p.kind === "town" && [p.n, ...String(TOWN_AKA[p.n] || "").split(/\s+/)].some(s_ => normQ(s_).startsWith(words[0]));
+      const rk = p => (p.kind === "town" ? p.hay : p.th || "").includes(words[0]) ? (deadEnd(p) ? 2 : wst(p) ? 4 : 3) : normQ(p.n).startsWith(words[0]) ? 2 : 0;
+      const list = all.filter(p => words.every(w => p.hay.includes(w)) && !VIA.includes(p)).map((p, i) => ({ p, i, r: rk(p) })).sort((a, b) => b.r - a.r || a.i - b.i).map(x => x.p);
+      if (!list.length) return `<p class="note">ไม่พบชื่อนี้ ลองพิมพ์ชื่อเมือง หรือปักหมุดบนแผนที่</p>`;
+      return list.slice(0, 30).map(p => `<button type="button" class="wiz-btn" data-via="${esc(p.key)}"><b>${esc(p.n)}</b><small>${esc(what(p))}</small></button>`).join("") + (list.length > 30 ? `<p class="note">อีก ${list.length - 30} แห่ง พิมพ์ชื่อให้ยาวขึ้น</p>` : "");
+    };
+    openSheet(`<h2>จุดแวะ ${VIA.length + 1}</h2>
+      <input class="poi-q" id="viaQ" type="search" placeholder="พิมพ์ชื่อจุดแวะ เช่น ปั๊ม เมือง คลัง" aria-label="ค้นหาจุดแวะ" autocomplete="off">
+      <button type="button" class="btn wide wbtn-map" id="viaMap">${PIN_SVG}ปักหมุดจุดแวะบนแผนที่</button>
+      <div class="routes" id="viaList">${rows()}</div>
+      <button type="button" class="btn" id="viaBack">‹ กลับ</button>`, root => {
+      const list = root.querySelector("#viaList");
+      root.querySelector("#viaQ").addEventListener("input", e => { q = e.target.value; list.innerHTML = rows(); });
+      root.querySelector("#viaMap").addEventListener("click", () => mapOpen("via"));
+      root.querySelector("#viaBack").addEventListener("click", () => whereSheet(true));
+      list.addEventListener("click", e => { const b = e.target.closest("[data-via]"); if (!b) return; addVia(all.find(p => p.key === b.dataset.via)); });
     });
   }
   // (v4.71) "จุดเริ่ม": where the truck is now, a name typed, or a pin on the map — no list until a word is typed (the starts used before:
@@ -3760,6 +3890,7 @@
   function pickedNow() { if (!(COR.route && COR.route.plan)) return; const cp = currentPlace(); if (cp) { G.goal = cp.key; store.set("goal", cp.key); setGoalLeft(0, 0); } }
   function afterDest() { G.arrived = false; buildTime(); buildPOIs(); renderTrip(); renderHud(); renderUpcoming(); renderStations(); drawView(); }
   $("poiBtn").addEventListener("click", poiSheet);
+  $("stopBtn").addEventListener("click", () => whereSheet()); // (v4.74)
 
   function fuelSheet() {
     S.sheet = "fuel";
@@ -3778,11 +3909,11 @@
   function setLoad(l) { if (l === S.load) return; const left = leftAt(S.pos), f0 = full(); S.load = l; store.set("load", l === "empty" ? "empty" : "full"); store.set("half", l === "half" ? "1" : ""); if (full() !== f0) buildRuns(); /* (P57 needed it; the gate is not called since v4.18 and the runs do not depend on the load — kept so the gate can come back as it was, line 3 round 16 P70) */ buildFuelUse(); FS.lv = (left + useBetween(0, S.pos)) / tankSize(); saveFS(); ALERTS = buildAlerts(); buildTime(); afterFuelChange(); }
 
   // which truck, and what the plan is for (trip card, first-run summary)
-  const vehName = () => { const v = curVeh(); return v ? v.brand + " " + v.model : (S.brand ? S.brand + " " : "") + "รถ" + (/^\d/.test(CLS[vCls()].name) ? " " : "") + CLS[vCls()].name + (S.fuel !== "diesel" ? " " + fu().name : ""); };
+  const vehName = () => { if (VT_NAME[S.vt]) return VT_NAME[S.vt]; /* (v4.74) the vehicle as the driver picks it */ const v = curVeh(); return v ? v.brand + " " + v.model : (S.brand ? S.brand + " " : "") + "รถ" + (/^\d/.test(CLS[vCls()].name) ? " " : "") + CLS[vCls()].name + (S.fuel !== "diesel" ? " " + fu().name : ""); };
   // (v4.17, L8-13 · user 22 Oct 2026 09:49 "9.ข") three loads: half a load counts its fuel between the two, and is driven as loaded
-  const LOADS = [["full", "บรรทุก"], ["half", "ครึ่งคัน"], ["empty", "รถเปล่า"]];
+  const LOADS = [["full", "รถหนัก"], ["empty", "รถเปล่า"]]; // (v4.74, user 29 Nov 2026 13:44 "รถเปล่าและรถหนัก")
   const loadWord = () => (LOADS.find(x => x[0] === S.load) || LOADS[0])[1];
-  const loadText = () => (liquid() ? "น้ำมัน/ของเหลว" : "ของแห้ง") + " · " + loadWord() + (drawbar() ? " · ลากหางพ่วง" : "");
+  const loadText = () => vtTruck() ? loadWord() : ""; // (v4.74)
 
   // ---------- heads-up display on the road view ----------
   function recSpeed() { const d = S.plan; return d ? (d.kind === "tier" ? d.hi : d.v) : null; }
@@ -3888,7 +4019,10 @@
       if (left <= 0.05) { if (pi.off >= 300) $("gEta").textContent = "เข้าไปอีก " + distText(pi.off / 1000); }
       else if (left <= (pi.side === "R" && pi.u ? 2 : 1)) $("gEta").textContent = pi.st ? "↑ ตรงไปที่ไฟ" : pi.side === "C" ? "จุดที่เลือกบนแผนที่" : pi.side === "L" ? "↰ แยกซ้าย" : pi.u ? "อยู่ขวามือ ต้องกลับรถ" : "↱ แยกขวา";
     }
-    fitPlace(endName());
+    // (v4.74) the next stop ahead (one picked in "ไปไหน", a loaded truck's weigh station): the blue sign is its name and distance, the end's below
+    const nst = nextTripStop(t);
+    if (nst && !(pi && on && G.lastMile)) { const ls = Math.max(0, nst.t - t); $("gDist").textContent = fmt(ls, ls < 10 ? 1 : 0); $("gEta").textContent = "จุดแวะ · ถึง" + endName() + " อีก " + fmt(left, left < 10 ? 1 : 0) + " กม."; fitPlace(nst.n); }
+    else fitPlace(endName());
     // gps status under the km post, only when it matters: searching, weak (worse than ±30 m), off the route. Lost is in the speed box
     // off the route (v4.3, L6-42, user 17 Oct 23:49 "5.yes"): a road with no data must not look safe — a dashed tag says the app has no
     // warnings here; on another road of the network, which one. Left the highway at the way in to the place chosen: a small grey tag (L6-47)
@@ -4179,6 +4313,7 @@
     p.ahead.forEach((o, i) => { const last = o === p.stops[p.stops.length - 1]; E.push({ t: o.t, icon: "fuel", k: last ? "danger" : "service", title: "เติม" + fu().word + " " + stName(o.s), sub: (last ? "ปั๊มสุดท้ายก่อนใกล้หมด " : "") + sideText(o.s) }); });
     if (p.late.length) p.late.forEach((o, i) => E.push({ t: o.t, icon: "fuel", k: "danger", title: "เติม" + fu().word + " " + stName(o.s), sub: (i === p.late.length - 1 ? "ปั๊มสุดท้ายก่อนหมด " : "") + sideText(o.s) + " · ต่ำกว่าระดับสำรองแล้ว" })); // (v4.16.1: the last two before it runs dry)
     else if (!p.stops.length && p.out !== null) E.push({ t: p.out, icon: "fuel", k: "danger", title: fu().word + "จะหมด", sub: "ไม่มีปั๊ม " + fu().name + " ก่อนถึงตรงนั้น" });
+    planStops().forEach(x => E.push({ t: x.t, icon: "flag", k: "end", title: "จุดแวะ " + x.n, sub: "" })); // (v4.74)
     E.push({ t: endT(), icon: "flag", k: "end", title: "ถึง" + endName(), sub: "" });
     if (all) return E.concat(WE).filter(e => e.t >= t - 0.05 && e.t <= endT() + 0.05).sort((a, b) => a.t - b.t);
     const R = E.filter(e => e.t >= t - 0.05).sort((a, b) => a.t - b.t).slice(0, 7), last = R.length ? R[R.length - 1].t : Infinity;
@@ -4321,6 +4456,7 @@
   // ---------- my truck ----------
   const tankTag = x => x.tank_l ? " · ถัง " + fmt0(x.tank_l) + " ล." : x.gas_kg ? " · ถัง " + fmt0(x.gas_kg) + " กก." : "";
   function renderCar() {
+    renderVt();
     const brands = [...new Set(DB.map(v => v.brand))], v = curVeh();
     const brand = v ? v.brand : brands.includes(S.brand) ? S.brand : "custom";
     $("vBrand").innerHTML = brands.map(b => `<option value="${b}">${b}</option>`).join("") + `<option value="custom">ยี่ห้ออื่น / ไม่มีในรายการ</option>`;
@@ -4400,7 +4536,17 @@
     saveCfg(); onVehicleChange();
   });
   $("tankReset").addEventListener("click", () => { delete CFG.tank[tankKey()]; saveCfg(); $("tankIn").value = ""; onVehicleChange(); });
-  document.querySelectorAll("#tripIdle [data-load]").forEach(b => b.addEventListener("click", () => setLoad(b.dataset.load)));
+  document.querySelectorAll("#tripIdle [data-load], #carLoad [data-load]").forEach(b => b.addEventListener("click", () => setLoad(b.dataset.load)));
+  // (v4.74, user 29 Nov 2026 13:44) the vehicle: รถบรรทุก · รถยนต์ · จักรยานยนต์ (the trip card and รถของฉัน); a truck's load: รถหนัก · รถเปล่า
+  function setVt(v) { if (!VT_NAME[v] || v === S.vt) { renderVt(); return; } S.vt = v; store.set("vt", v); onVehicleChange(); }
+  function renderVt() {
+    document.querySelectorAll("[data-vt]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vt === S.vt)));
+    $("loadRow").hidden = !vtTruck(); $("carLoad").hidden = !vtTruck();
+    document.body.classList.toggle("vt-car", S.vt === "car"); document.body.classList.toggle("vt-moto", S.vt === "moto");
+    $("vtNote").textContent = vtTruck() ? (full() ? "รถหนัก: แวะด่านชั่งน้ำหนักทุกด่านบนทาง" : "รถเปล่า: ด่านชั่งน้ำหนักบอกบนจอ") + " · เตือนทางชัน สะพานเตี้ย ห้ามรถบรรทุก"
+      : VT_NAME[S.vt] + ": เตือนเกิน " + vMax() + " กม./ชม." + (S.vt === "car" ? " ในเขตเมือง 80" : "") + " · ไม่มีเตือนของรถบรรทุก";
+  }
+  document.querySelectorAll("[data-vt]").forEach(b => b.addEventListener("click", () => setVt(b.dataset.vt)));
   $("barsMinus").addEventListener("click", () => { CFG.bars = Math.max(2, gaugeBars() - 1); saveCfg(); afterFuelChange(); });
   $("barsPlus").addEventListener("click", () => { CFG.bars = Math.min(16, gaugeBars() + 1); saveCfg(); afterFuelChange(); });
   function readAdvanced() {
@@ -4463,7 +4609,16 @@
     if (!back && WZ.step && WZ.step !== step) WZ.hist.push(WZ.step);
     WZ.step = step;
     let q = "", body = "", pick = () => {};
-    if (step === "brand") {
+    // (v4.74, user 29 Nov 2026 13:44) the first run: which vehicle, and a truck's load — no model, no fuel
+    if (step === "vt") {
+      q = "ขับรถอะไร";
+      body = wizList([["truck", "รถบรรทุก"], ["car", "รถยนต์"], ["moto", "จักรยานยนต์"]], true);
+      pick = k => { setVt(k); wizShow(k === "truck" ? "load" : "done"); };
+    } else if (step === "load") {
+      q = "ตอนนี้รถหนักหรือรถเปล่า";
+      body = wizList([["full", "รถหนัก", "บรรทุกของ แวะด่านชั่งทุกด่าน"], ["empty", "รถเปล่า"]], true);
+      pick = k => { setLoad(k); renderVt(); wizShow("done"); };
+    } else if (step === "brand") {
       q = "รถของคุณยี่ห้ออะไร";
       body = wizList([...new Set(DB.map(v => v.brand))].map(b => [b, b]).concat([["?", "ยี่ห้ออื่น / ไม่รู้"]]));
       pick = k => { if (k === "?") { WZ.brand = null; return wizShow("type"); } WZ.brand = k; const f = famsOf(k); if (f.length === 1) { WZ.fam = f[0]; wizShow("model"); } else wizShow("family"); };
@@ -4506,7 +4661,7 @@
       pick = k => { if (k === "full") { setLevelNow(1); afterFuelChange(); } wizShow("done"); };
     } else {
       q = "พร้อมแล้ว";
-      body = `<div class="card wiz-sum"><b>${esc(vehName())}</b><span>${loadWord()} · ${liquid() ? "น้ำมัน / ของเหลว" : "ของแห้ง"}${drawbar() ? " · ลากหางพ่วง" : ""}</span><span>${fu().word}เหลือ ${Math.round(fracNow() * gaugeBars())}/${gaugeBars()} ขีด</span></div>
+      body = `<div class="card wiz-sum"><b>${esc(vehName())}</b>${vtTruck() ? `<span>${loadWord()}</span>` : ""}</div>
         <p class="note">แก้ได้ทุกเมื่อที่แท็บ รถของฉัน</p><button type="button" class="btn big wide wiz-go" data-k="go">ไปหน้าขับ</button>`;
       pick = () => wizClose();
     }
@@ -4515,7 +4670,7 @@
     $("wizBody").querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => pick(b.dataset.k)));
     $("wizBody").querySelectorAll("[data-bar]").forEach(b => b.addEventListener("click", () => { setLevelNow(+b.dataset.bar / gaugeBars()); afterFuelChange(); wizShow("done"); }));
   }
-  function wizOpen() { WZ.step = null; WZ.hist = []; $("wiz").hidden = false; document.body.classList.add("wiz-open"); wizShow("brand"); }
+  function wizOpen() { WZ.step = null; WZ.hist = []; $("wiz").hidden = false; document.body.classList.add("wiz-open"); wizShow("vt"); }
   function wizClose() { $("wiz").hidden = true; document.body.classList.remove("wiz-open"); store.set("onboarded", "1"); showTab("drive"); refitBanner(); }
   $("wizBack").addEventListener("click", () => { if (WZ.hist.length) wizShow(WZ.hist.pop(), true); });
   $("wizSkip").addEventListener("click", wizClose);
@@ -4882,7 +5037,7 @@
     const ll = [c.latitude, c.longitude], J = onJ ? NET.joints[wj.key] : null;
     const from = onJ ? { id: wj.Y, d: J.i, dirs: [wj.dY], gps: true, ll } : { id: w.id, d: w.d, dirs: [dir], gps: true, ll };
     const pl = follow ? goal : cur, left = follow ? (G.goalLeft || 0) : Math.max(0, endT() - S.pos);
-    let way = pl ? wayTo(from, pl) : null;
+    let way = pl ? wayVia(from, viaAhead(), pl) : null; // (v4.74) through the stops still ahead
     // (on a ramp: the way runs from the section the truck left, along the ramp, so the new line has the ramp the truck is on)
     if (way && onJ) way = Object.assign({}, way, { path: [[wj.X, wj.dX]].concat(way.path[0][0] === wj.Y ? way.path : [[wj.Y, wj.dY]].concat(way.path)),
       at: wj.dX > 0 ? J.o : NET.edges[wj.X].L - J.o, len: way.len + Math.max(0, J.m / 1000 - wj.s) });
@@ -5674,14 +5829,14 @@
   function mapCard() {
     const el = MP.el.querySelector("#mapCard"), q = MP.pick, o = MP.o;
     if (q && q.wst) { el.innerHTML = wgCard(q.wst); return; }
-    if ((!q || q.none) && MP.from === "start") { el.innerHTML = `<p class="map-hint">${q ? "ไม่มีถนนในแอปใกล้ตรงนี้ แตะใกล้เส้นถนน" : "แตะบนแผนที่เพื่อปักหมุดจุดเริ่ม"}</p>`; return; }   // (v4.59; v4.71: one line)
+    if ((!q || q.none) && (MP.from === "start" || MP.from === "via")) { el.innerHTML = `<p class="map-hint">${q ? "ไม่มีถนนในแอปใกล้ตรงนี้ แตะใกล้เส้นถนน" : "แตะบนแผนที่เพื่อปักหมุดจุดเริ่ม"}</p>`; return; }   // (v4.59; v4.71: one line)
     if (!q || q.none) { el.innerHTML = `<p class="map-hint">${q ? "ไม่มีถนนในแอปใกล้ตรงนี้ แตะใกล้เส้นถนน" : "แตะบนแผนที่เพื่อปักหมุดปลายทาง"}</p>`; return; }   // (v4.71: one line, the user's "ดูรกๆ")
     // (line 6 round 26, L6-225b) "เปลี่ยนไปที่นี่" while a trip is on (user end of round 31 answer 3 "ก … ตอนนำทาง"): the draft had it whenever
     // the map was opened from the round button, before "เริ่มขับ" too, where the same tap from "ไปไหน" read "ไปที่นี่"
-    if (MP.from === "start") { const pl = q.pl, w2 = pl.k === "X" ? "จุดบนถนน" + (pl.town ? " · ใกล้" + esc(pl.town) : "") + (q.off > 150 ? " · ถนนที่ใกล้จุดที่ปักที่สุด ห่าง " + distText(q.off / 1000) : "") : pl.kind === "town" ? "เมือง" + (NET.pv && NET.pv[pl.n] ? " · จ." + esc(NET.pv[pl.n]) : "") : (pl.k === "G" ? "ปั๊ม" : "ที่ส่งของ") + rowTown(pl);
+    if (MP.from === "start" || MP.from === "via") { const pl = q.pl, w2 = pl.k === "X" ? "จุดบนถนน" + (pl.town ? " · ใกล้" + esc(pl.town) : "") + (q.off > 150 ? " · ถนนที่ใกล้จุดที่ปักที่สุด ห่าง " + distText(q.off / 1000) : "") : pl.kind === "town" ? "เมือง" + (NET.pv && NET.pv[pl.n] ? " · จ." + esc(NET.pv[pl.n]) : "") : (pl.k === "G" ? "ปั๊ม" : "ที่ส่งของ") + rowTown(pl);
       el.innerHTML = `<div class="map-pick"><div><b>${esc(pl.n)}</b><small>${w2}</small></div><button type="button" class="map-clr" id="mapClr" aria-label="ไม่เอาจุดนี้">×</button></div>
-      <button type="button" class="btn big wide map-go" id="mapGo">เริ่มจากที่นี่</button>`; return; }   // (v4.59) the start
-    const pl = q.pl, w = wayTo(o, pl), mp = pl.k === "X", ok = !!(w && w.len > 0.3), offT = q.off > 150 ? " · ถนนที่ใกล้จุดที่ปักที่สุด ห่าง " + distText(q.off / 1000) : "";   // (v4.71)
+      <button type="button" class="btn big wide map-go" id="mapGo">${MP.from === "via" ? "แวะที่นี่" : "เริ่มจากที่นี่"}</button>`; return; }   // (v4.59) the start
+    const pl = q.pl, w = wayVia(o, MP.from === "where" ? VIA : viaAhead(), pl), mp = pl.k === "X", ok = !!(w && w.len > 0.3), offT = q.off > 150 ? " · ถนนที่ใกล้จุดที่ปักที่สุด ห่าง " + distText(q.off / 1000) : "";   // (v4.71)
     const sub = !w ? "ไปไม่ได้จากตรงนี้" : !ok ? "อยู่ใกล้ตรงนี้แล้ว" : rowRoads(rowRefs(w)) + " · ระยะ " + fmt(w.len, w.len < 10 ? 1 : 0) + " กม.";
     const what = mp ? "จุดบนถนน" + (pl.town ? " · ใกล้" + esc(pl.town) : "") + offT : pl.kind === "town" ? "เมือง" + (NET.pv && NET.pv[pl.n] ? " · จ." + esc(NET.pv[pl.n]) : "") : (pl.k === "G" ? "ปั๊ม" : "ที่ส่งของ") + rowTown(pl) + (pl.nv ? " · ทางเข้ายังไม่ได้ตรวจ" : "");
     el.innerHTML = `<div class="map-pick"><div><b>${esc(pl.n)}</b><small>${esc(sub)}</small><small>${what}</small></div><button type="button" class="map-clr" id="mapClr" aria-label="ไม่เอาจุดนี้">×</button></div>
@@ -5718,8 +5873,9 @@
   function mapGoNow() {
     let pl = MP.pick && MP.pick.pl; const o = MP.o; if (!pl) return;
     if (MP.from === "start") { mapClose(true); setStart(pl); return; }   // (v4.59) the start: back to "ไปไหน" from there
+    if (MP.from === "via") { if (pl.k === "X") { showToast("จุดแวะ: แตะที่มีชื่อ เช่น เมือง ปั๊ม คลัง"); return; } mapClose(true); addVia(pl); return; }   // (v4.74) a stop
     if (pl.k === "X") { store.set("mapPt", JSON.stringify(pl.mp)); RT_NET.setMapPt(pl.mp); PLACES = null; MP.PL = null; pl = netPlaces().find(p => p.key === "p:mp"); }
-    const w = pl && wayTo(o, pl); if (!w || w.len <= 0.3) { showToast("ไปไม่ได้จากตรงนี้"); return; }
+    const w = pl && wayVia(o, MP.from === "where" ? VIA : viaAhead(), pl); if (!w || w.len <= 0.3) { showToast("ไปไม่ได้จากตรงนี้"); return; }
     const chg = !!G.mode; mapClose(true); goWay(w, pl, o); showToast((chg ? "เปลี่ยนไป " : "ไป ") + pl.n + " · " + fmt(w.len, w.len < 10 ? 1 : 0) + " กม.");
   }
   // (a place picked from "ไปไหน" or the map: the point of a road picked before is let go)
@@ -5728,7 +5884,7 @@
     me: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`,
     all: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>` };
   function mapOpen(from) {
-    MP.from = from === "drive" || from === "start" ? from : "where";
+    MP.from = from === "drive" || from === "start" || from === "via" ? from : "where";
     closeSheet(); S.sheet = "map"; document.body.classList.add("sheet-open");
     if (!MP.el) {
       const el = document.createElement("div"); el.className = "mapv"; el.id = "mapv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "เลือกที่จะไปบนแผนที่");
@@ -5739,7 +5895,7 @@
         <div class="map-card" id="mapCard"></div>`;
       document.body.appendChild(el); MP.el = el; MP.cv = el.querySelector("#mapCv"); MP.ctx = MP.cv.getContext("2d"); mapBind();
     }
-    MP.el.querySelector("#mapTitle").textContent = MP.from === "start" ? "ปักหมุดจุดเริ่ม" : MP.from === "drive" ? "แผนที่" : "ปักหมุดปลายทาง";   // (v4.71)
+    MP.el.querySelector("#mapTitle").textContent = MP.from === "start" ? "ปักหมุดจุดเริ่ม" : MP.from === "via" ? "ปักหมุดจุดแวะ" : MP.from === "drive" ? "แผนที่" : "ปักหมุดปลายทาง";   // (v4.71)
     MP.el.hidden = false; MP.o = origin(); MP.C = mapColors(); MP.pick = null; MP.PL = null; mapCard(); mapSize();
     if (!MP.fit) mapFit();
     mapReq();
@@ -5816,7 +5972,7 @@
     b.innerHTML = `<b>ไฟแดง ${kmTxt(m)}</b><span>${down ? "ลงเนิน ถอนคันเร่ง ใช้เบรกไอเสียคุม" : "ถอนคันเร่ง ปล่อยไหลในเกียร์"} · ให้เหลือราว ${COAST.vt} ตอนถึงไฟ</span>`;
   }
   function coastCheck() {
-    if (!G.mode || S.coast === "off") { coastShow(false); return; }
+    if (!G.mode || S.coast === "off" || !vtTruck()) { coastShow(false); return; } // (v4.74) a truck's roll only
     const tl = coastNext(), key = tl === null ? null : Math.round(sd(tl) * 1000);
     if (G.coastKey && G.coastKey !== key) { G.coastKey = null; coastShow(false); } // the light is passed
     if (tl === null || G.off || G.pending) { if (G.off || G.pending) coastShow(false); return; }
@@ -5830,7 +5986,7 @@
     if (down ? dist > 600 : !late) return;
     G.coastDone.add(key); G.coastKey = key; G.coastDown = down;
     const now = Date.now(), m100 = Math.max(100, Math.round(dist / 100) * 100);
-    if (now - (G.coastSaid || 0) >= 60000) { G.coastSaid = now; say(`อีก ${m100} เมตร ไฟแดง ${down ? "ลงเนิน ถอนคันเร่ง ใช้เบรกไอเสียช่วย" : "ถอนคันเร่ง ปล่อยไหลในเกียร์"}`, true, "info"); }
+    if (false && now - (G.coastSaid || 0) >= 60000) { G.coastSaid = now; say(`อีก ${m100} เมตร ไฟแดง ${down ? "ลงเนิน ถอนคันเร่ง ใช้เบรกไอเสียช่วย" : "ถอนคันเร่ง ปล่อยไหลในเกียร์"}`, true, "info"); } // (v4.74) the lights' own rounds speak
     coastShow(true, tl, down);
   }
   function renderCoastPref() { document.querySelectorAll("[data-coast]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.coast === S.coast))); }
