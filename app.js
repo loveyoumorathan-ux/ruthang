@@ -1200,7 +1200,7 @@
   // =====================================================================
   // core: route geometry, vehicle, grades, alerts, fuel, accidents
   // =====================================================================
-  const APP_VERSION = "4.74.0";
+  const APP_VERSION = "4.75.0";
   const PREVIEW = !!window.RT_PREVIEW; // web preview inside claude.ai: no GPS, no install
   const $ = id => document.getElementById(id);
 
@@ -2323,7 +2323,19 @@
     if (!(vtTruck() && full())) return [];
     return WGH.filter(w => w.d >= 0 && w.d <= L && (w.nc || w.leg === S.dir)).map(w => ({ n: "ด่านชั่ง " + w.n, t: td(w.d), id: "wg" + w.id, wg: true }));
   }
-  const tripStops = () => planStops().concat(weighStops()).filter(x => x.t >= 0 && x.t <= endT() + 0.02).sort((a, b) => a.t - b.t);
+  // (v4.75, user 3 Dec 2026 18:16 "จุดนี้คือจุดที่ต้องแวะเติมน้ำมันทุกครั้งที่ผ่าน" + a pin: 62สเตชั่น สาขาปักธงชัย, 14.6318878,102.0082491) a
+  // truck's stop every time its way passes it, loaded or empty: Hwy 304, section D (ปักธงชัย -> กบินทร์บุรี) 10.901 km from ptc, 40 m off the
+  // road on its west side: F (going south) the pump is on the right, across the road; B (north, to Korat) on the left
+  const USTOP = [{ id: "62ptc", e: "D", d: 10.901, n: "62สเตชั่น ปักธงชัย", s: "62สเตชั่น", F: "R", B: "L" }];
+  function fuelStops() {
+    if (!vtTruck()) return [];
+    const sg = (window.NET_ROUTE && window.NET_ROUTE.segs) || [], out = [];
+    USTOP.forEach(u => sg.forEach(s => { if (s.id !== u.e || u.d < s.lo - 1e-6 || u.d > s.hi + 1e-6) return;
+      const side = (s.fwd === (S.dir === "S")) ? u.F : u.B;
+      out.push({ n: "เติมน้ำมัน " + u.n, s: u.s, t: td(s.fwd ? s.off + (u.d - s.lo) : s.off + (s.hi - u.d)), id: "uf" + u.id, uf: true, side }); }));
+    return out;
+  }
+  const tripStops = () => planStops().concat(weighStops(), fuelStops()).filter(x => x.t >= 0 && x.t <= endT() + 0.02).sort((a, b) => a.t - b.t);
   const nextTripStop = t => tripStops().find(x => x.t >= t - 0.02) || null;
   function buildAlerts() {
     VIN.clear(); PW.clear(); RXW = null; // the plan may have changed (route, way, truck, load)
@@ -2697,6 +2709,10 @@
     planStops().forEach(x => { if (x.t < 0.3 || x.t > endT() + 0.02) return;
       A.push({ id: x.id, at: Math.max(0, x.t - 1), until: x.t + 0.05, target: x.t, level: "info", icon: "flag", title: "จุดแวะ " + x.n, head: "จุดแวะ", line: x.n,
         steps: ["จุดแวะที่เลือกไว้ในไปไหน", "แวะแล้วไปต่อตามเส้นทางเดิม"], say: "ถึงจุดแวะ " + x.n }); });
+    // (v4.75) a truck's fuel stop (USTOP): a blue banner from 1 km before, said once
+    fuelStops().forEach(x => { if (x.t < 0.3 || x.t > endT() + 0.02) return; const w = x.side === "L" ? "อยู่ซ้ายมือ" : "อยู่ฝั่งขวา ตรงข้าม";
+      A.push({ id: x.id, at: Math.max(0, x.t - 1), until: x.t + 0.05, target: x.t, level: "info", icon: "fuel", title: "แวะเติมน้ำมัน " + x.s, head: "แวะเติมน้ำมัน", line: x.s + " " + w,
+        steps: ["จุดเติมน้ำมันประจำ แวะทุกครั้งที่ผ่าน", x.side === "L" ? "ปั๊มอยู่ซ้ายมือ" : "ปั๊มอยู่ฝั่งตรงข้าม"], say: "แวะเติมน้ำมัน " + x.s + " " + w }); });
     // (v4.74) a car or a motorcycle: none of the truck's own (weigh stations, low bridges, truck bans, Bangkok's truck hours and overpasses,
     // a trailer's cut at a tight turn)
     if (!vtTruck()) for (let i = A.length - 1; i >= 0; i--) if (/^(wg|clr|notruck|tzone|fly|nt\d)/.test(A[i].id)) A.splice(i, 1);
@@ -2908,6 +2924,7 @@
       if (!fu().has(s)) return;
       P.push({ t: stT(s), kind: "fuel", side: stSide(s) || "L", label: (s.brand || stName(s)).replace(/^ปตท\.?\s*NGV\s*/, "ปตท. ").slice(0, 16), sid: s.id });
     });
+    try { fuelStops().forEach(x => P.push({ t: x.t, kind: "fuel", side: x.side, label: x.s })); } catch (e) { /* (v4.75) none */ }
     if (S.dir === "S") RAMPS.forEach(d => P.push({ t: td(d), kind: "ramp", side: "L", label: "ทางหนีภัย" }));
     INC_CL.forEach(c => P.push({ t: td(c.d), kind: "inc", side: "M", n: c.n }));
     RUNS.forEach(r => P.push({ t: r.t0, kind: "grade", side: "L", sign: r.sign, tier: r.tier, label: fmt(r.p90, 0) + "%" }));
@@ -3561,6 +3578,7 @@
   function origin() {
     if (START && !G.mode) return START;
     const fresh = G.ll && G.fixAt && Date.now() - G.fixAt < 120000;
+    if (fresh) { const ot = outAt(G.ll); if (ot) return ot; } // (v4.75) at a place with a way out (the loading point at Map Ta Phut): from where it ends
     if (fresh) { const w = RT_NET.where(G.ll[0], G.ll[1], 1000); if (w) return { id: w.id, d: w.d, dirs: G.mode === "gps" && G.moving && typeof G.hdg === "number" ? [angDiff(G.hdg, w.brg) < 90 ? 1 : -1] : [1, -1], gps: true, ll: G.ll }; }
     const x = sd(S.pos), sg = NET_ROUTE.segs.find(s => x >= s.off - 1e-6 && x <= s.end + 1e-6) || NET_ROUTE.segs[0], e = NET.edges[sg.id];
     const u = Math.max(0, Math.min(e.L, x - sg.off)), d = sg.fwd ? u : e.L - u;
@@ -4314,6 +4332,7 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
     if (p.late.length) p.late.forEach((o, i) => E.push({ t: o.t, icon: "fuel", k: "danger", title: "เติม" + fu().word + " " + stName(o.s), sub: (i === p.late.length - 1 ? "ปั๊มสุดท้ายก่อนหมด " : "") + sideText(o.s) + " · ต่ำกว่าระดับสำรองแล้ว" })); // (v4.16.1: the last two before it runs dry)
     else if (!p.stops.length && p.out !== null) E.push({ t: p.out, icon: "fuel", k: "danger", title: fu().word + "จะหมด", sub: "ไม่มีปั๊ม " + fu().name + " ก่อนถึงตรงนั้น" });
     planStops().forEach(x => E.push({ t: x.t, icon: "flag", k: "end", title: "จุดแวะ " + x.n, sub: "" })); // (v4.74)
+    fuelStops().forEach(x => E.push({ t: x.t, icon: "fuel", k: "service", title: x.n, sub: x.side === "L" ? "ฝั่งซ้าย · แวะทุกครั้งที่ผ่าน" : "ฝั่งขวา ตรงข้าม · แวะทุกครั้งที่ผ่าน" })); // (v4.75)
     E.push({ t: endT(), icon: "flag", k: "end", title: "ถึง" + endName(), sub: "" });
     if (all) return E.concat(WE).filter(e => e.t >= t - 0.05 && e.t <= endT() + 0.05).sort((a, b) => a.t - b.t);
     const R = E.filter(e => e.t >= t - 0.05).sort((a, b) => a.t - b.t).slice(0, 7), last = R.length ? R[R.length - 1].t : Infinity;
@@ -4977,7 +4996,7 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
     updateMoving();
     driveSpeak();
     try { coastCheck(); } catch (e) { /* (v4.49) the light advice never stops the warnings */ }
-    try { ptCheck(); tailCheck(); } catch (e) { /* (v4.50) the marked spots and the way in to the port never stop the warnings */ }
+    try { ptCheck(); tailCheck(); outCheck(); } catch (e) { /* (v4.50) the marked spots and the way in to the port never stop the warnings */ }
   }
   // another road of the network (v4.4, L6-41): clearly nearer to it than to the route (by 30 m or the GPS accuracy), within 25 m (or the
   // accuracy) of it, going along it (heading within 35° at 15 km/h or more, or moving along it) for 5 fixes (±15 m) or 8 (±35 m); worse
@@ -6157,7 +6176,7 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
         else if (a <= 70) { R.said.add("n" + T.s); R.said.add("f" + T.s); say(T.w + tail, true, "info"); }
       }
       R.M.forEach(m => { const a = m.s - R.s; if (a <= 200 && a > -20 && !R.said.has("m" + m.s)) { R.said.add("m" + m.s); say((a > 60 ? `อีก ${Math.round(a / 50) * 50 || 50} เมตร ` : "") + m.x, true, "info"); } });
-      if (end - R.s <= 40) { R.done = true; say(R.endSay || "ถึงปลายทางที่จำไว้", true, "info"); }
+      if (end - R.s <= 40) { R.done = true; if (R.endSay !== "") say(R.endSay || "ถึงปลายทางที่จำไว้", true, "info"); } // (v4.75: a way out's last turn is its end)
     }
     trkBar();
   }
@@ -6234,6 +6253,14 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
   // (v4.59, netdata/v459 add_port459.py) the customs house is on T59 (ถนนเมืองใหม่กลาง) now: no way in; the LCMT gate's starts at T59's end
   // (v4.66, netdata/v466 add_port466.py) the terminals' gates A1 .. D3 (the user's pins, 20 Nov 2026), each from T59's end as the LCMT gate (A0)
   const TAILS = {"x-lcb-lcmt": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;-11,-18;-1,-3;-6,-21;-18,-31;-55,-95;-17,-31;-52,-90;-33,-57;109,-62;6,-3;4,-3;66,-43;120,-68;85,-48", "t": [[1054, "สุดทาง เลี้ยวขวา"]], "L": 1553, "say": "ถึงประตู แอลซีเอ็มที ท่าเรือแหลมฉบัง อยู่ซ้ายมือ"}, "x-lcb-a1": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;12,-7;106,-65;210,-122;77,-46;25,-14;287,-171;84,-50;-15,-19;-3,-4;-69,-92;-137,-181;-33,-43;-216,-285;-25,-33;-38,-55;-11,-15;-28,-36;-17,-11;-16,-5;-31,-4;-32,-11;-27,-16;-12,-13;-52,31", "t": [[602, "เลี้ยวขวา"], [1651, "เลี้ยวซ้าย"], [2696, "เบี่ยงซ้าย"], [2863, "เลี้ยวซ้าย"]], "L": 2930, "say": "ถึงทางเข้าลาน เอ หนึ่ง ท่าเรือแหลมฉบัง อยู่ขวามือ"}, "x-lcb-a2": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;12,-7;106,-65;210,-122;77,-46;25,-14;287,-171;84,-50;-15,-19;-3,-4;-69,-92;-137,-181;-33,-43;-216,-285;-25,-33;-38,-55;-11,-15;-28,-36;-17,-11;-16,-5;-31,-4;-32,-11;-27,-16;-12,-13;-14,-16;-83,-109;-9,-10;-9,-8;-18,-14;-55,-44;-83,-65;-4,-3;-35,-27;-4,-2;-4,0;-5,1;-28,16;-8,5", "t": [[602, "เลี้ยวขวา"], [1651, "เลี้ยวซ้าย"], [2696, "เบี่ยงซ้าย"]], "L": 3399, "say": "ถึงทางเข้าลาน เอ สอง ท่าเรือแหลมฉบัง"}, "x-lcb-b1": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;-11,-18;-1,-3;-6,-21;-18,-31;-55,-95;-17,-31;-52,-90;-33,-57;-373,225;-14,8;-12,-22;-90,-158;-56,-96;-7,-13;14,-9;44,-27;6,-3", "t": [[1054, "สุดทาง เลี้ยวซ้าย"], [1553, "สุดทาง เลี้ยวขวา"], [1917, "เลี้ยวขวา"]], "L": 2000, "say": "ถึงทางเข้าลาน บี หนึ่ง ท่าเรือแหลมฉบัง"}, "x-lcb-b2": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;-11,-18;-1,-3;-6,-21;-18,-31;-55,-95;-17,-31;-52,-90;-33,-57;-373,225;-14,8;-12,-22;-90,-158;-56,-96;-7,-13;-37,-65;-65,-114;-39,-66;-105,-183;-8,-13;13,-9;55,-30;46,-27;3,-1;2,0;1,0;2,2;1,2;0,2;0,3;-2,3;-47,28;-3,1", "t": [[1054, "สุดทาง เลี้ยวซ้าย"], [1553, "สุดทาง เลี้ยวขวา"], [2472, "เลี้ยวขวา"], [2638, "เลี้ยวขวา"]], "L": 2702, "say": "ถึงทางเข้าลาน บี สอง ท่าเรือแหลมฉบัง"}, "x-lcb-b3": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;-11,-18;-1,-3;-6,-21;-18,-31;-55,-95;-17,-31;-52,-90;-33,-57;-373,225;-14,8;-12,-22;-90,-158;-56,-96;-7,-13;-37,-65;-65,-114;-39,-66;-105,-183;-8,-13;-42,-73;-86,-153;-8,-14;12,-7;55,-30", "t": [[1054, "สุดทาง เลี้ยวซ้าย"], [1553, "สุดทาง เลี้ยวขวา"], [2772, "เลี้ยวขวา"]], "L": 2857, "say": "ถึงทางเข้าลาน บี สาม ท่าเรือแหลมฉบัง"}, "x-lcb-b4": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;-11,-18;-1,-3;-6,-21;-18,-31;-55,-95;-17,-31;-52,-90;-33,-57;-373,225;-14,8;-12,-22;-90,-158;-56,-96;-7,-13;-37,-65;-65,-114;-39,-66;-105,-183;-8,-13;-42,-73;-86,-153;-8,-14;-40,-70;-89,-156;-1,-2;-6,-11;10,-6;55,-33;35,-21;7,13;-34,19", "t": [[1054, "สุดทาง เลี้ยวซ้าย"], [1553, "สุดทาง เลี้ยวขวา"], [3071, "เลี้ยวขวา"], [3200, "สุดทาง เลี้ยวขวา"], [3216, "เลี้ยวขวา"]], "L": 3260, "say": "ถึงทางเข้าลาน บี สี่ ท่าเรือแหลมฉบัง"}, "x-lcb-b5": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;-11,-18;-1,-3;-6,-21;-18,-31;-55,-95;-17,-31;-52,-90;-33,-57;-373,225;-14,8;-12,-22;-90,-158;-56,-96;-7,-13;-37,-65;-65,-114;-39,-66;-105,-183;-8,-13;-42,-73;-86,-153;-8,-14;-40,-70;-89,-156;-1,-2;-6,-11;-5,-9;-26,-45;-12,-21;-18,-32;-2,-8;-5,-6;-13,-9;-10,-15;-6,-13;-5,-17;-5,-36;6,3", "t": [[1054, "สุดทาง เลี้ยวซ้าย"], [1553, "สุดทาง เลี้ยวขวา"]], "L": 3342, "say": "ถึงทางเข้าลาน บี ห้า ท่าเรือแหลมฉบัง อยู่ซ้ายมือ"}, "x-lcb-c1c2": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;-11,-18;-1,-3;-6,-21;-18,-31;-55,-95;-17,-31;-52,-90;-33,-57;-373,225;-14,8;-12,-22;-90,-158;-56,-96;-7,-13;-37,-65;-65,-114;-39,-66;-105,-183;-8,-13;-42,-73;-86,-153;-8,-14;-40,-70;-89,-156;-1,-2;-6,-11;-5,-9;-26,-45;-12,-21;-10,-7;-14,0;-11,2;-45,25;-28,19;-6,8;-2,14;4,38;-16,-57;-12,-17;-42,-157;-8,-23;-28,-48;-14,-14;-7,-3;-20,3;-9,5;-3,6;0,9;7,26;62,221;4,14;2,9;111,390;39,133;59,205;6,21;-13,4;-87,28;-1,0", "t": [[1054, "สุดทาง เลี้ยวซ้าย"], [1553, "สุดทาง เลี้ยวขวา"], [3166, "เบี่ยงซ้าย"], [3369, "เลี้ยวขวา"], [4950, "เลี้ยวขวา"]], "L": 5068, "say": "ถึงทางเข้าลาน ซี หนึ่ง ซี สอง ท่าเรือแหลมฉบัง"}, "x-lcb-c3": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-9,-15;-11,-18;-1,-3;-6,-21;-18,-31;-55,-95;-17,-31;-52,-90;-33,-57;-373,225;-14,8;-12,-22;-90,-158;-56,-96;-7,-13;-37,-65;-65,-114;-39,-66;-105,-183;-8,-13;-42,-73;-86,-153;-8,-14;-40,-70;-89,-156;-1,-2;-6,-11;-5,-9;-26,-45;-12,-21;-10,-7;-14,0;-11,2;-45,25;-28,19;-6,8;-2,14;4,38;-16,-57;-12,-17;-42,-157;-8,-23;-28,-48;-14,-14;-7,-3;-20,3;-9,5;-3,6;0,9;7,26;62,221;4,14;-12,6;-86,28;-23,8;-3,-1;-2,-1;-2,-3;-1,-3;0,-2;0,-3;2,-3;2,-2;22,-7;6,-2", "t": [[1054, "สุดทาง เลี้ยวซ้าย"], [1553, "สุดทาง เลี้ยวขวา"], [3166, "เบี่ยงซ้าย"], [3369, "เลี้ยวขวา"], [4095, "เลี้ยวขวา"], [4237, "สุดทาง เลี้ยวขวา"], [4263, "เลี้ยวขวา"]], "L": 4295, "say": "ถึงทางเข้าลาน ซี สาม ท่าเรือแหลมฉบัง อยู่ขวามือ"}, "x-lcb-d1": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-158,94;-47,30;-27,18;-53,28;-34,20;-47,30;-9,6;-10,7;-182,109;-23,13;-35,20;-99,63;-108,63;-21,11;-26,8;-44,13;-39,9;-9,6;-2,4;-3,4;-5,2;-4,1;-5,-1;-4,-2;-14,2;-38,12;-80,24;-91,26;-80,26;-83,22;-69,18;-183,59;-85,25;-90,24;-41,12;-48,16;-75,20;-86,26;-104,33;-88,27;-10,3;-56,-195;-45,-161;-22,-77;-7,-27;-31,-111;-6,-18;-6,-24;-62,-216;-39,-132;12,-3;3,11", "t": [[602, "เลี้ยวซ้าย"], [1783, "ทางแยก ชิดขวา"], [1845, "เลี้ยวขวา"], [1870, "ทางแยก ชิดซ้าย"], [4420, "กลับรถ"]], "L": 4447, "say": "ถึงทางเข้าลาน ดี หนึ่ง ท่าเรือแหลมฉบัง อยู่ซ้ายมือ"}, "x-lcb-d2": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-158,94;-47,30;-27,18;-53,28;-34,20;-47,30;-9,6;-10,7;-182,109;-23,13;-35,20;-99,63;-108,63;-21,11;-26,8;-44,13;-39,9;-9,6;-2,4;-3,4;-5,2;-4,1;-5,-1;-4,-2;-14,2;-38,12;-80,24;-91,26;-80,26;-83,22;-69,18;-183,59;-85,25;-90,24;-41,12;-48,16;-75,20;-86,26;-104,33;-88,27;-10,3;-56,-195;-45,-161;-22,-77;-7,-27;-31,-111;-6,-18;-6,-24;-62,-216;-39,-132;-111,-390;-4,-11;-3,-13;-36,-122;12,-4;39,135", "t": [[602, "เลี้ยวซ้าย"], [1783, "ทางแยก ชิดขวา"], [1845, "เลี้ยวขวา"], [1870, "ทางแยก ชิดซ้าย"], [5026, "กลับรถ"]], "L": 5193, "say": "ถึงทางเข้าลาน ดี สอง ท่าเรือแหลมฉบัง อยู่ซ้ายมือ"}, "x-lcb-d3": {"p": "1307522,10090864;-23,-32;-10,-15;-7,-11;-20,-35;-60,-91;-37,-62;-10,-16;-8,-13;-48,-74;-62,-94;-14,-21;-158,94;-47,30;-27,18;-53,28;-34,20;-47,30;-9,6;-10,7;-182,109;-23,13;-35,20;-99,63;-108,63;-21,11;-26,8;-44,13;-39,9;-9,6;-2,4;-3,4;-5,2;-4,1;-5,-1;-4,-2;-14,2;-38,12;-80,24;-91,26;-80,26;-83,22;-69,18;-183,59;-85,25;-90,24;-41,12;-48,16;-75,20;-86,26;-104,33;-88,27;-10,3;-56,-195;-45,-161;-22,-77;-7,-27;-31,-111;-6,-18;-6,-24;-62,-216;-39,-132;-111,-390;-4,-11;-3,-13;-36,-122;-85,-301;-40,-143;-59,-197;1,-7;3,-3;6,1;2,5;50,167", "t": [[602, "เลี้ยวซ้าย"], [1783, "ทางแยก ชิดขวา"], [1845, "เลี้ยวขวา"], [1870, "ทางแยก ชิดซ้าย"]], "L": 5964, "say": "ถึงทางเข้าลาน ดี สาม ท่าเรือแหลมฉบัง อยู่ซ้ายมือ"}};
+  // (v4.75, user 3 Dec 2026 18:16 "เพิ่มทางมาจุดนี้และออกจากจุดนี้หน่อย จุดนี้ต้องมาโหลดน้ำมันทุกวัน") the loading point at Map Ta Phut (x-mtp-wait,
+  // the user's pin): the way in from Hwy 363 westbound (a left turn into the road south of it, its turn right 1.7 km on, the road's end by
+  // the loading point) — netdata/v475 tails475.py on the OSM file's roads; "off": said when the truck leaves it
+  TAILS["x-mtp-wait"] = {"p": "1269248,10116683;-18,-168;-72,-24;-7,-2;-34,-12;-25,-6;-26,-1;-42,9;-126,30;-42,9;-13,1;-59,8;-9,1;-67,6;-27,4;-17,5;-43,12;-42,16;-75,30;-87,36;-9,6;-45,24;-77,51;-41,24;-57,30;-65,33;-3,1;-47,23;-6,3;-19,9;-10,5;-34,17;-228,116;5,-104;29,-198;4,-10;5,-17;4,-13;27,-59;84,-197;20,-42;30,-70;7,-15;81,-181;2,-5;1,-1;20,-64;12,-55;8,-59", "t": [[183, "เลี้ยวซ้าย"], [1925, "เลี้ยวขวา"]], "L": 3179, "say": "ถึงจุดรอโหลดน้ำมัน มาบตาพุด อยู่ข้างหน้า", "off": "ออกนอกทางเข้าจุดโหลด"};
+  // (v4.75) the way out of a place to the app's roads: from the road by the loading point to 363 (id: the section, d: its km where the way
+  // out comes to it; hF: the section's bearing there going forward). A trip planned there starts on 363 at d (ui.js origin); driving out,
+  // its turns are said and the turn onto 363 the way the trip goes (endF: towards y363a, endB: towards z363) — pts.js outCheck
+  const TOUT = {"x-mtp-wait": {"n": "จุดรอโหลด มาบตาพุด", "p": "1268115,10115889;-8,59;-12,55;-20,64;-1,1;-2,5;-81,181;-7,15;-30,70;-20,42;-84,197;-27,59;-4,13;-5,17;-4,10;-29,198;-5,104;228,-116;34,-17;10,-5;19,-9;6,-3;47,-23;3,-1;65,-33;57,-30;41,-24;77,-51;45,-24;9,-6;87,-36;75,-30;42,-16;43,-12;17,-5;27,-4;67,-6;9,-1;59,-8;13,-1;42,-9;126,-30;42,-9;26,1;25,6;34,12;7,2;72,24", "t": [[1254, "เลี้ยวซ้าย"]], "L": 2996, "id": "LV67", "d": 1.364, "hF": 83.4, "endF": "เลี้ยวขวา เข้าทางหลวง 363", "endB": "เลี้ยวซ้าย เข้าทางหลวง 363"}};
   // ===================== v4.50 (แม่งาน, user 6 Nov 2026 14:05 / 14:14) =====================
   // 1. จดจุด: "เวลารถหยุด อยากให้มีกดเพิ่มได้ว่าตรงนี้ไฟแดง หรืออื่นๆ" — parked (stopped 2 s while driving), a bar over the road picture:
   //    "＋ จดจุดนี้"; one tap on a kind marks the spot (where the phone is, the way the truck was going). Kept in this phone (myPts). Next
@@ -6381,10 +6408,38 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
     if (!tl.P) tl.P = trkUnpack(tl.p);
     const P = tl.P, cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + hav(P[i - 1], P[i]));
     const R = { id: pp.id, n: "ทางเข้า " + pp.s, P, cum, k: 0, s: 0, off: false, offN: 0, said: new Set(), done: false, dist: 0, M: [], builtin: 1,
-      T: tl.t.map(x => ({ s: x[0], w: x[1] })), endSay: tl.say, offSay: "ออกนอกเส้นทางเข้าท่าเรือ" };
+      T: tl.t.map(x => ({ s: x[0], w: x[1] })), endSay: tl.say, offSay: tl.off || "ออกนอกเส้นทางเข้าท่าเรือ" };
     const b = trkNear(R, G.ll, 0, Math.min(P.length, 40)); if (b.dist > Math.max(60, (G.acc || 0) + 30)) return;
     R.k = b.i; R.s = b.s; TRK.rp = R; trkBar(); trkRow();
     showToast("ทางเข้า " + pp.s + " " + kmTxt(cum[cum.length - 1]) + " · แอปบอกทางให้");
+  }
+  // ---------- (v4.75) the way out of a place to the app's roads (src/tails.js TOUT) ----------
+  // where a trip starts at such a place: the truck in its yard (350 m of the way out's start) or on the way out (60 m) — on the app's road
+  // where the way out ends, either way along it (ui.js origin)
+  function outAt(ll) {
+    try { for (const id in TOUT) { const o = TOUT[id]; if (!o.P) o.P = trkUnpack(o.p); if (!NET.edges[o.id]) continue;
+      if (hav(ll, o.P[0]) <= 350 || o.P.some(q => hav(ll, q) <= 60)) return { id: o.id, d: o.d, dirs: [1, -1], gps: true, ll, out: id }; } } catch (e) { /* none */ }
+    return null;
+  }
+  // driving out: the trip starts where the way out ends (its start on the route within 250 m of it) and the truck is off the route on the
+  // way out — its turns said as the way in's, the last the turn onto the app's road the way the trip goes. Let go once the truck is on the
+  // route (the way out done, or left)
+  function outCheck() {
+    const Q = TRK.rp;
+    if (Q && Q.out) { if ((Q.done || Q.off) && !G.off && !G.pending) { TRK.rp = null; trkBar(); trkRow(); } return; }
+    if (!G.mode || Q || TRK.rec || !G.ll || !(G.off || G.pending) || !NET_ROUTE || !NET_ROUTE.segs || !NET_ROUTE.segs.length) return;
+    let st; try { st = posAt(sd(S.pos)); } catch (e) { return; }
+    for (const id in TOUT) {
+      const o = TOUT[id]; if (G.tailOff === id) continue; if (!o.P) o.P = trkUnpack(o.p);
+      const P = o.P; if (hav([st[0], st[1]], P[P.length - 1]) > 250) continue;
+      const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + hav(P[i - 1], P[i]));
+      const h = S.dir === "S" ? st[2] : (st[2] + 180) % 360, end = angDiff(h, o.hF) < 90 ? o.endF : o.endB, L0 = cum[cum.length - 1];
+      const R = { id, n: "ทางออก " + o.n, P, cum, k: 0, s: 0, off: false, offN: 0, said: new Set(), done: false, dist: 0, M: [], builtin: 1, out: 1,
+        T: o.t.map(x => ({ s: x[0], w: x[1] })).concat([{ s: L0, w: end }]), endSay: "", offSay: "ออกนอกทางออก" };
+      const b = trkNear(R, G.ll, 0, P.length); if (b.dist > Math.max(60, (G.acc || 0) + 30)) continue;
+      R.k = b.i; R.s = b.s; TRK.rp = R; trkBar(); trkRow();
+      showToast("ทางออก " + o.n + " " + kmTxt(L0 - b.s) + " · แอปบอกทางให้"); return;
+    }
   }
   setInterval(ptTick, 1000);
   { const b = $("ptBtn"); if (b) b.addEventListener("click", ptSheet); }
@@ -6396,6 +6451,7 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
   store.set("view450", "1"); if (S.view !== "2d") { S.view = "2d"; store.set("view", "2d"); }
   ptRow();
   try { buildPOIs(); drawView(); } catch (e) { /* none */ }
+  window.__u475 = { outAt, outCheck, origin, fuelStops, tripStops, USTOP, get TOUT() { return TOUT; }, get rp() { return TRK.rp; } }; // (v4.75, tests)
   window.__pts = { PT, ptList, ptAdd, ptHere, ptSheet, ptCheck, ptSigD, ptTick, ptRow, ptListSheet, tailCheck, myHeading, get TAILS() { return TAILS; } };
   // ===================== v4.51: the map page's ground (netdata/v451/scripts/thmap451.py · Natural Earth 1:10m, public domain) =====================
   // Thailand, its 77 provinces (Thai names) and the countries round it; a ring: lat/lon × 1000 as differences "dy,dx;"
