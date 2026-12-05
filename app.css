@@ -134,6 +134,17 @@ body.vt-car .coastui, body.vt-moto .coastui, body.vt-car .coastui + .note, body.
 .te-dot.te-v { background: var(--sign-yellow); }
 .te-x { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 22px; line-height: 1; flex: none; }
 .wbtn-via { margin-top: 8px; }
+/* (v4.76) "จุดแวะ": a row a stop — its sign, name and how far, "แวะ" / "ไม่แวะ" (or × for a stop picked) */
+.stp-list { display: flex; flex-direction: column; margin: 8px 0 4px; }
+.stp-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.stp-row:first-child { border-top: 0; }
+.stp-n { display: flex; flex-direction: column; min-width: 0; }
+.stp-n b { font-size: 17px; line-height: 1.3; }
+.stp-n small { color: var(--muted); font-size: 14px; line-height: 1.35; }
+.stp-row.off .stp-n b { text-decoration: line-through; color: var(--muted); }
+.stp-row.off .sg { opacity: .45; }
+.stp-t { min-width: 76px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-weight: 700; }
+.stp-t.on { background: var(--sign-blue, #1d4ed8); border-color: transparent; color: #fff; }
 .fuelchip { pointer-events: auto; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: rgba(14, 17, 21, 0.85); color: #fff; border: 0; border-radius: 99px; padding: 6px 13px; min-height: 40px; font-family: var(--font-display); font-weight: 600; font-size: 16px; }
 .fuelchip svg { width: 18px; height: 18px; }
 .fuelchip[data-lvl="warn"] { background: var(--sign-yellow); color: var(--ink); }

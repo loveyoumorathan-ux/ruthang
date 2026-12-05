@@ -859,16 +859,20 @@
       // the way ahead, after the line the route came on (400 m)
       // (the line's points are 25 m bins of route km: up to the point where it leaves, not an interpolation past it into the turn)
       var Q = [], line = false, came = [pos(c.t - 0.4)];
+      // (v4.76, user 5 Dec 2026 18:47) a joint that starts on a frontage road (net_joints PAR: its "ln" piece from 0 flagged [7]) and is longer
+      // than TN.far: its way ahead as long as it (a U-turn joint or a ramp on a named road as before: no sign where it goes straight on)
+      var JJ = c.j && NET.joints[c.j], par0 = !!JJ && (JJ.ln || []).some(function (z) { return z[7] && z[0] < 0.05; });
+      var farQ = par0 && c.nd && c.g > TN.far ? Math.min(c.g + 0.1, 3) : TN.far; c.t0 = c.t;
       for (var q1 = idx(c.t - 0.4); q1 < P.length && P[q1][0] <= c.t + BIN / 2 + 1e-9; q1++) came.push([P[q1][1], P[q1][2]]);
       if (c.nd) {
         var eI = NET.edges[c.I[0]], rest = c.I[1] > 0 ? eI.L - c.xI : c.xI;
-        if (rest > 0.02) Q = lineOn(c.I[0], c.I[1], c.xI, TN.far);
+        if (rest > 0.02) Q = lineOn(c.I[0], c.I[1], c.xI, farQ);
         // (line 6 round 32, L6-275) not a road of that number whose line from the node is the line the route came in on (its first 300 m within
         // 10 m of it): Kalasin's ks214 (v4.44) — the node is on Hwy 12 500 m west of the 214 crossing, and A44 (214 south) starts there back east
         // on the very ramp line X2 came in on: as the way ahead it put the route 12 m off at the node, "↰ 12" (15°) there — left from 214
         // southbound is the ramp to Hwy 12 EAST — instead of "↱ 12" where the route's line leaves 214 (L6-238, as before v4.44)
         var cameBack = rest < 0.02 ? lineOn(c.I[0], -c.I[1], c.I[1] > 0 ? eI.L : 0, 0.3) : [];
-        if (rest < TN.far) { var on = (gr[c.nd] || []).filter(function (x) { if (x.id === c.I[0] || x.id === c.Y[0]) return false; var f = NET.edges[x.id]; if (refAt(f, x.dir > 0 ? 0 : f.L) !== c.rI) return false;
+        if (rest < farQ) { var on = (gr[c.nd] || []).filter(function (x) { if (x.id === c.I[0] || x.id === c.Y[0]) return false; var f = NET.edges[x.id]; if (refAt(f, x.dir > 0 ? 0 : f.L) !== c.rI) return false;
             var Lx = lineOn(x.id, x.dir, x.dir > 0 ? 0 : f.L, 0.3), bk = cameBack.length > 1 && Lx.length > 2 && Lx.every(function (p) { return near(cameBack, p[0], p[1]).dist < 10; }); if (bk) c.onBack = 1; return !bk; })[0];
           // (line 6 round 24, L6-211) a node of two places (Nong Khai's แยกเข้าเมืองหนองคาย: Hwy 2 from Udon ends 1.1 km from where the bypass
           // 247 meets the Hwy 2 bypass E5): the road on under the same number starts away from where the route is — it goes off by a ramp
@@ -877,7 +881,7 @@
           // no joint of its own and the route straight on across the node (under 30°): only the number changes, no sign
           if (on && !c.j) { var qa = dec(c.I[0]), qb = dec(on.id), pa2 = c.I[1] > 0 ? qa[qa.length - 1] : qa[0], pb2 = on.dir > 0 ? qb[0] : qb[qb.length - 1];
             if (Math.hypot(pa2[1] - pb2[1], pa2[2] - pb2[2]) > 60) { if (Math.abs(dA(brg(pos(c.t - 0.15), pos(c.t - 0.02)), brg(pos(c.t + 0.02), pos(c.t + 0.15)))) < TN.ang) return; on = null; } }
-          if (on) Q = Q.concat(lineOn(on.id, on.dir, on.dir > 0 ? 0 : NET.edges[on.id].L, TN.far - rest)); }
+          if (on) Q = Q.concat(lineOn(on.id, on.dir, on.dir > 0 ? 0 : NET.edges[on.id].L, farQ - rest)); }
       }
       if (Q.length < 2) { var a = pos(c.t - 0.15), b = pos(c.t - 0.02), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
         came = [pos(c.t - 0.4)]; for (var q4 = idx(c.t - 0.4); q4 < P.length && P[q4][0] < c.t - 0.02; q4++) came.push([P[q4][1], P[q4][2]]);
@@ -915,8 +919,9 @@
       // (line 6 round 32, L6-262) up to the 25 m point at 300 / 800 m on, whatever the float sum: Khao Hin Son going north (331 -> 304,
       // sriracha-aranyaprathet) — after the cut at kh359 (v4.38) the change is 113.035 - 5.185 = 107.85 (was 151.36 - 43.51 =
       // 107.85000000000002), 107.85 + 0.3 fell 1e-14 short of the point at 108.15, the first one 12 m off: the sign "↱ 304" was gone
-      var k0 = idx(c.t - 0.05), hit = null, prevT = c.t, lim = c.t + (line ? TN.near : TN.far) + 1e-6;
+      var k0 = idx(c.t - 0.05), hit = null, prevT = c.t, lim = c.t + (line ? TN.near : farQ) + 1e-6;
       if (!st) for (var q = k0; q < P.length && P[q][0] <= lim; q++) { var n = near(Q, P[q][1], P[q][2]); if (n.dist >= TN.off) { hit = { q: q, n: n }; break; } prevT = P[q][0]; }
+      var late = !!hit && P[hit.q][0] > c.t + TN.far; // (v4.76) the sign where the joint leaves the road it is on
       if (!hit && !c.kind && !st) { if (c.tc != null) { c.t = c.tc; c.tc = null; c.rt = 1; one(c); } // (L6-212: from the corner)
         else if (c.tn0 != null) { c.t = c.tn0; c.tn0 = null; c.node0 = c.nd; c.nd = null; c.j = ""; c.rt = 1; one(c); } // (L6-238: from the corner before the node)
         else if (c.ta != null) { c.t = c.ta; c.ta = null; c.rt = 1; one(c); } // (P114: from the corner just after the change)
@@ -967,7 +972,7 @@
         first = last && (u8.filter(function (w) { return pv[w.n] === w.n; })[0] || u8.filter(function (w) { return w.node; })[0] || u8[0]),
         to = last ? (first && !(last.poi && last.n.indexOf(first.n) >= 0) ? [first.n, last.n] : [last.n]) : []; // (L6-168) not "เขื่องใน · Lotus's เขื่องใน"
       if (c.kind === "u") side = "U"; // (L6-264)
-      var tnO = { d: r2(back ? L - tD : tD), e: r2(back ? L - tE : tE), side: side, ref: c.rY, to: to, node: c.nd || c.node0 || "", j: c.j, mv: c.mv || "", ang: Math.round(ang), from: c.rI, own: 1, kind: c.kind || "" };
+      var tnO = { d: r2(back ? L - (late ? c.t0 : tD) : (late ? c.t0 : tD)), e: r2(back ? L - tE : tE), side: side, ref: c.rY, to: to, node: c.nd || c.node0 || "", j: c.j, mv: c.mv || "", ang: Math.round(ang), from: c.rI, own: 1, kind: c.kind || "" };
       if (c.kind !== "atg") { var ln = lanesAt(tD, side, ang); if (ln) tnO.ln = ln; } // (v4.64) its lanes
       out[back ? "N" : "S"].push(tnO);
     });
@@ -1200,7 +1205,7 @@
   // =====================================================================
   // core: route geometry, vehicle, grades, alerts, fuel, accidents
   // =====================================================================
-  const APP_VERSION = "4.75.0";
+  const APP_VERSION = "4.76.0";
   const PREVIEW = !!window.RT_PREVIEW; // web preview inside claude.ai: no GPS, no install
   const $ = id => document.getElementById(id);
 
@@ -2319,23 +2324,30 @@
       const d = x.d == null ? s.end : s.fwd ? s.off + (x.d - s.lo) : s.off + (s.hi - x.d);
       return { n: x.n, key: x.key, t: td(d), id: "st" + i }; }).filter(Boolean);
   }
-  function weighStops() {
+  // (v4.76, user 5 Dec 2026 18:47 "แก้ไขเพิ่มหรอลดก็ไม่ได้") the stops the driver took off in "จุดแวะ" ("ไม่แวะ"): a weigh station "wg<id>", the
+  // fuel stop "uf<id>" — kept in this phone for every trip until put back; all: with them (off: true), for the list
+  const stopOff = () => { try { const v = JSON.parse(localStorage.getItem("rt304_stopOff") || "[]"); return Array.isArray(v) ? v.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
+  function stopOffSet(id, off) { const l = stopOff().filter(x => x !== id); if (off) l.push(id); try { localStorage.setItem("rt304_stopOff", JSON.stringify(l)); } catch (e) { /* the list as it was */ } }
+  function weighStops(all) {
     if (!(vtTruck() && full())) return [];
-    return WGH.filter(w => w.d >= 0 && w.d <= L && (w.nc || w.leg === S.dir)).map(w => ({ n: "ด่านชั่ง " + w.n, t: td(w.d), id: "wg" + w.id, wg: true }));
+    const off = stopOff();
+    return WGH.filter(w => w.d >= 0 && w.d <= L && (w.nc || w.leg === S.dir)).map(w => ({ n: "ด่านชั่ง " + w.n, t: td(w.d), id: "wg" + w.id, wg: true, nc: !!w.nc, off: off.includes("wg" + w.id) })).filter(x => all || !x.off);
   }
   // (v4.75, user 3 Dec 2026 18:16 "จุดนี้คือจุดที่ต้องแวะเติมน้ำมันทุกครั้งที่ผ่าน" + a pin: 62สเตชั่น สาขาปักธงชัย, 14.6318878,102.0082491) a
   // truck's stop every time its way passes it, loaded or empty: Hwy 304, section D (ปักธงชัย -> กบินทร์บุรี) 10.901 km from ptc, 40 m off the
   // road on its west side: F (going south) the pump is on the right, across the road; B (north, to Korat) on the left
-  const USTOP = [{ id: "62ptc", e: "D", d: 10.901, n: "62สเตชั่น ปักธงชัย", s: "62สเตชั่น", F: "R", B: "L" }];
-  function fuelStops() {
+  // (v4.76) p: its place in "ไปไหน" (a trip to it ends there: no stop of its own at the end)
+  const USTOP = [{ id: "62ptc", e: "D", d: 10.901, n: "62สเตชั่น ปักธงชัย", s: "62สเตชั่น", F: "R", B: "L", p: "p:x-62ptc" }];
+  function fuelStops(all) {
     if (!vtTruck()) return [];
-    const sg = (window.NET_ROUTE && window.NET_ROUTE.segs) || [], out = [];
+    const sg = (window.NET_ROUTE && window.NET_ROUTE.segs) || [], out = [], off = stopOff(), to = COR.route && COR.route.plan ? COR.route.plan.to : "";
     USTOP.forEach(u => sg.forEach(s => { if (s.id !== u.e || u.d < s.lo - 1e-6 || u.d > s.hi + 1e-6) return;
-      const side = (s.fwd === (S.dir === "S")) ? u.F : u.B;
-      out.push({ n: "เติมน้ำมัน " + u.n, s: u.s, t: td(s.fwd ? s.off + (u.d - s.lo) : s.off + (s.hi - u.d)), id: "uf" + u.id, uf: true, side }); }));
-    return out;
+      const side = (s.fwd === (S.dir === "S")) ? u.F : u.B, t = td(s.fwd ? s.off + (u.d - s.lo) : s.off + (s.hi - u.d));
+      if (to === u.p && Math.abs(endT() - t) < 0.5) return;
+      out.push({ n: "เติมน้ำมัน " + u.n, s: u.s, t, id: "uf" + u.id, uf: true, side, off: off.includes("uf" + u.id) }); }));
+    return out.filter(x => all || !x.off);
   }
-  const tripStops = () => planStops().concat(weighStops(), fuelStops()).filter(x => x.t >= 0 && x.t <= endT() + 0.02).sort((a, b) => a.t - b.t);
+  const tripStops = all => planStops().concat(weighStops(all), fuelStops(all)).filter(x => x.t >= 0 && x.t <= endT() + 0.02).sort((a, b) => a.t - b.t);
   const nextTripStop = t => tripStops().find(x => x.t >= t - 0.02) || null;
   function buildAlerts() {
     VIN.clear(); PW.clear(); RXW = null; // the plan may have changed (route, way, truck, load)
@@ -2590,7 +2602,7 @@
     // voice), under any danger or warning. Its row in "ข้างหน้า" as before
     WGH.filter(w => w.d >= 0 && w.d <= L && (w.nc || w.leg === S.dir)).forEach(w => { const t = td(w.d); if (!(t >= 0 && t <= L)) return;
       // (v4.74) a loaded truck: a stop — said, not a beep ("ต้องเพิ่มจุดแวะที่เป็นด่านชั่งน้ำหนักทุกด่าน")
-      const hv = vtTruck() && full();
+      const hv = vtTruck() && full() && !stopOff().includes("wg" + w.id); // (v4.76: one taken off in "จุดแวะ": its beep, as for an empty truck)
       A.push({ id: "wg" + w.id, at: Math.max(0, t - 1), until: t + 0.03, target: t, level: "info", icon: "weigh", beep: !hv,
         say: hv ? "แวะด่านชั่งน้ำหนัก " + w.n + " " + (w.nc ? "ดูป้ายหน้าด่าน" : "ชิดซ้าย เข้าด่าน") : undefined,
         title: (hv ? "แวะด่านชั่ง " : "ด่านชั่งน้ำหนัก ") + w.n, head: "ด่านชั่ง " + w.n, line: w.nc ? "เข้าด่านตามป้าย" : "ชิดซ้าย เข้าด่าน",
@@ -3440,8 +3452,9 @@
     const left = Math.max(0, endT() - S.pos);
     const ra = roadsAhead();
     // (v4.74) the stops of the trip still ahead (picked in "ไปไหน", a loaded truck's weigh stations): a row under "ไปไหน", a tap edits them there
-    const tst = tripStops().filter(x => x.t >= S.pos - 0.02), nW = tst.filter(x => x.wg).length; $("stopRow").hidden = !tst.length;
-    if (tst.length) $("stopBtn").innerHTML = `<span>${nwName(tst.slice(0, 3).map(x => x.n).join(" → ") + (tst.length > 3 ? " …" : ""))}<small>จุดแวะ ${tst.length} จุด${nW ? " · รถหนักแวะด่านชั่ง " + nW + " ด่าน" : ""}</small></span><b>แก้</b>`;
+    // (v4.76) and those taken off ("ข้าม"): the row stays while any is ahead, a tap opens "จุดแวะ"
+    const tsa = tripStops(true).filter(x => x.t >= S.pos - 0.02), tst = tsa.filter(x => !x.off), nOff = tsa.length - tst.length, nW = tst.filter(x => x.wg).length; $("stopRow").hidden = !tsa.length;
+    if (tsa.length) $("stopBtn").innerHTML = `<span>${nwName(tst.length ? tst.slice(0, 3).map(x => x.n).join(" → ") + (tst.length > 3 ? " …" : "") : "ไม่แวะที่ไหน")}<small>${[tst.length ? "จุดแวะ " + tst.length + " จุด" : "", nW ? "รถหนักแวะด่านชั่ง " + nW + " ด่าน" : "", nOff ? "ข้าม " + nOff + " จุด" : ""].filter(Boolean).join(" · ")}</small></span><b>ดู/แก้</b>`;
     $("whereBtn").innerHTML = `<span>${nwName(endName())}<small>${/^\d/.test(ra) ? "ทางหลวง " : ""}${esc(ra)} · อีก ${fmt(left, left < 10 ? 1 : 0)} กม.</small></span><b>เปลี่ยน</b>`;
   }
   // the roads from here to the end of the trip, in order (ทล.304 · 24)
@@ -3599,7 +3612,45 @@
   // again starts from the trip's own stops still ahead
   let VIA = [];
   const viaAhead = () => { const all = netPlaces(); return planStops().filter(x => x.t > S.pos + 0.05).map(x => all.find(p => p.key === x.key)).filter(Boolean); };
-  function addVia(pl) { if (!pl) return; if (VIA.length >= 5) { showToast("จุดแวะได้ไม่เกิน 5 จุด"); return; } if (pl.k === "X") { showToast("จุดแวะ: เลือกที่มีชื่อ เช่น เมือง ปั๊ม คลัง"); return; } VIA.push(pl); whereSheet(true); }
+  function addVia(pl) { if (!pl) return; if (VIA.length >= 5) { showToast("จุดแวะได้ไม่เกิน 5 จุด"); return; } if (pl.k === "X") { showToast("จุดแวะ: เลือกที่มีชื่อ เช่น เมือง ปั๊ม คลัง"); return; } VIA.push(pl);
+    if (STOPS_ADD) { STOPS_ADD = false; stopsReplan(VIA); stopsSheet(); return; } // (v4.76) from "จุดแวะ": the same end, the way planned again
+    whereSheet(true); }
+  // (v4.76, user 5 Dec 2026 18:47 "จุดแวะตามภาพ 3 ก็กดดูไม่ได้ … แบบนี้จะรู้ได้ว่าถูกหรือผิด แก้ไขเพิ่มหรอลดก็ไม่ได้") "จุดแวะ": every stop of
+  // the trip still ahead, in order — a loaded truck's weigh stations, the fuel stop, the stops picked in "ไปไหน" — how far and which side.
+  // A weigh station or the fuel stop: "แวะ" / "ไม่แวะ" (stopOffSet: kept for every trip until put back); a stop picked: × takes it out and the
+  // way to the same end is planned again; "＋ เพิ่มจุดแวะ" a place to stop at, the same end (a trip of "ไปไหน"; a route of the list: as before,
+  // the stop then the end in "ไปไหน")
+  let STOPS_ADD = false;
+  function stopsReplan(via) {
+    const P_ = COR.route && COR.route.plan, pl = P_ && netPlaces().find(p => p.key === P_.to), o = pl && origin(), w = o && wayVia(o, via, pl);
+    if (!w) { showToast("วางเส้นทางใหม่ไม่ได้"); return false; }
+    goWay(w, pl, o); return true;
+  }
+  function stopsSheet() {
+    S.sheet = "stops"; const here = S.pos, plan = !!(COR.route && COR.route.plan && COR.route.plan.to);
+    const L_ = tripStops(true).filter(x => x.t >= here - 0.02), left = Math.max(0, endT() - here);
+    const sideOf = x => x.uf ? (x.side === "L" ? "อยู่ซ้ายมือ" : "อยู่ฝั่งตรงข้าม") : x.wg ? (x.nc ? "ดูป้ายหน้าด่าน" : "อยู่ซ้ายมือ") : "จุดแวะที่เลือกไว้";
+    const row = x => { const k = Math.max(0, x.t - here), sw = x.wg || x.uf;
+      const b = sw ? `<button type="button" class="stp-t${x.off ? "" : " on"}" data-stoff="${esc(x.id)}" aria-pressed="${!x.off}">${x.off ? "ไม่แวะ" : "แวะ"}</button>`
+        : `<button type="button" class="te-x" data-stx="${esc(x.key || "")}" aria-label="ไม่แวะ ${esc(x.n)}">×</button>`;
+      return `<div class="stp-row${x.off ? " off" : ""}"><span class="sg" data-k="${x.wg || x.uf ? "service" : "end"}">${ICON[x.wg ? "weigh" : x.uf ? "fuel" : "flag"]}</span>`
+        + `<span class="stp-n"><b>${esc(x.n)}</b><small>อีก ${fmt(k, k < 10 ? 1 : 0)} กม. · ${x.off ? "ข้ามไว้" : sideOf(x)}${x.wg ? " · ด่านชั่งน้ำหนัก" : x.uf ? " · แวะทุกครั้งที่ผ่าน" : ""}</small></span>${b}</div>`; };
+    const nOff = L_.filter(x => x.off).length;
+    openSheet(`<h2>จุดแวะ</h2>
+      <p class="note">ไป${esc(endName())} อีก ${fmt(left, left < 10 ? 1 : 0)} กม.${vtTruck() ? " · " + loadWord() + (full() ? " แวะด่านชั่งทุกด่านที่ผ่าน" : "") : ""}</p>
+      <div class="stp-list" id="stpList">${L_.length ? L_.map(row).join("") : `<p class="note">ไม่มีจุดแวะ</p>`}</div>
+      ${L_.some(x => x.wg || x.uf) ? `<p class="note">ไม่แวะ: แอปจะไม่บอกให้แวะจุดนั้นทุกเที่ยว จนกว่าจะกดแวะอีกครั้ง${nOff ? " · ข้ามไว้ " + nOff + " จุด" : ""}</p>` : ""}
+      ${planStops().length < 5 ? `<button type="button" class="btn wide wbtn-via" id="stpAdd">＋ เพิ่มจุดแวะ</button>` : ""}
+      <button type="button" class="btn wide" id="stpTo">เปลี่ยนปลายทาง</button>`, root => {
+      root.querySelectorAll("[data-stoff]").forEach(b => b.addEventListener("click", () => {
+        const x = L_.find(y => y.id === b.dataset.stoff); if (!x) return; stopOffSet(x.id, !x.off);
+        ALERTS = buildAlerts(); afterFuelChange(); try { buildPOIs(); drawView(); } catch (e) { /* the road picture as it was */ } stopsSheet(); }));
+      root.querySelectorAll("[data-stx]").forEach(b => b.addEventListener("click", () => {
+        if (!plan) return; const via = viaAhead().filter(p => p.key !== b.dataset.stx); if (stopsReplan(via)) stopsSheet(); }));
+      const ad = root.querySelector("#stpAdd"); if (ad) ad.addEventListener("click", () => { VIA = viaAhead(); STOPS_ADD = plan; viaSheet(); });
+      root.querySelector("#stpTo").addEventListener("click", () => whereSheet());
+    });
+  }
   function startOf(pl) {
     const C = [], add = (id, d, dirs) => { const c = C.find(x => x.id === id && Math.abs(x.d - d) < 0.05); if (c) dirs.forEach(z => c.dirs.includes(z) || c.dirs.push(z)); else C.push({ id, d, dirs: dirs.slice() }); };
     (pl.tg || []).forEach(g => {
@@ -3817,7 +3868,7 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
       const list = root.querySelector("#viaList");
       root.querySelector("#viaQ").addEventListener("input", e => { q = e.target.value; list.innerHTML = rows(); });
       root.querySelector("#viaMap").addEventListener("click", () => mapOpen("via"));
-      root.querySelector("#viaBack").addEventListener("click", () => whereSheet(true));
+      root.querySelector("#viaBack").addEventListener("click", () => { if (STOPS_ADD) { STOPS_ADD = false; stopsSheet(); } else whereSheet(true); }); // (v4.76: back to "จุดแวะ")
       list.addEventListener("click", e => { const b = e.target.closest("[data-via]"); if (!b) return; addVia(all.find(p => p.key === b.dataset.via)); });
     });
   }
@@ -3864,7 +3915,7 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
   const netRefs = () => [...new Set(Object.values(NET.edges).flatMap(e => (e.roads || []).map(r => r.ref)))].sort((a, b) => (+a || 0) - (+b || 0));
   // the blue destination sign on the road view opens "ไปไหน" before the trip (v4.6, line 6 L6-58: the row was off the screen on a small
   // phone and in landscape; the sign is always in view)
-  $("guide").addEventListener("click", () => { if (!document.body.classList.contains("driving")) whereSheet(); });
+  $("guide").addEventListener("click", () => { if (!document.body.classList.contains("driving")) { if (nextTripStop(S.pos)) stopsSheet(); else whereSheet(); } }); // (v4.76: the sign shows a stop: "จุดแวะ")
 
   // ---------- places to deliver to (v4.1; line 6 L6-45: at most 3 taps, no network: category buttons, search by name, brand or district) ----------
   // v4.3 (user 17 Oct 23:49): markets with the shops, rice mills and silos together, ports with the depots
@@ -3908,7 +3959,7 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
   function pickedNow() { if (!(COR.route && COR.route.plan)) return; const cp = currentPlace(); if (cp) { G.goal = cp.key; store.set("goal", cp.key); setGoalLeft(0, 0); } }
   function afterDest() { G.arrived = false; buildTime(); buildPOIs(); renderTrip(); renderHud(); renderUpcoming(); renderStations(); drawView(); }
   $("poiBtn").addEventListener("click", poiSheet);
-  $("stopBtn").addEventListener("click", () => whereSheet()); // (v4.74)
+  $("stopBtn").addEventListener("click", () => stopsSheet()); // (v4.74; v4.76: "จุดแวะ")
 
   function fuelSheet() {
     S.sheet = "fuel";
@@ -6452,6 +6503,7 @@ ${VIA.map((p, i) => `<div class="te-row te-via"><i class="te-dot te-v" aria-hidd
   ptRow();
   try { buildPOIs(); drawView(); } catch (e) { /* none */ }
   window.__u475 = { outAt, outCheck, origin, fuelStops, tripStops, USTOP, get TOUT() { return TOUT; }, get rp() { return TRK.rp; } }; // (v4.75, tests)
+  window.__u476 = { stopOff, stopOffSet, stopsSheet, weighStops, fuelStops, tripStops }; // (v4.76, tests)
   window.__pts = { PT, ptList, ptAdd, ptHere, ptSheet, ptCheck, ptSigD, ptTick, ptRow, ptListSheet, tailCheck, myHeading, get TAILS() { return TAILS; } };
   // ===================== v4.51: the map page's ground (netdata/v451/scripts/thmap451.py · Natural Earth 1:10m, public domain) =====================
   // Thailand, its 77 provinces (Thai names) and the countries round it; a ring: lat/lon × 1000 as differences "dy,dx;"
