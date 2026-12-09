@@ -215,7 +215,8 @@
     var cor = { L: r2(L), wps: [], roads: [], amp: [], km: [], towns: [], zones: [], ramps: [], tunnel: null, places: [], offhot: [], signals: { S: [], N: [] }, dests: [], nolane: { S: [], N: [] }, rail: [], jx: [], gx: [], lanes: [], lanesV: [], und: [], clear: { S: [], N: [] }, utAlt: { S: [], N: [] },
       route: { id: R.id, n: R.n, roads: R.roads, dest: R.dest, plan: R.plan || null } };
     // one waypoint per place: the same name within 1 km (a junction bridged by a short piece) or any two within 300 m
-    var addWp = function (w) { if (!w.dest) delete w.dest; if (!w.ns) delete w.ns; for (var q = 0; q < cor.wps.length; q++) { var o = cor.wps[q], dd = Math.abs(o.d - w.d); if (dd < 0.3 || (o.n === w.n && dd < 1)) { if (/^แยก/.test(o.n) && !/^แยก/.test(w.n)) { o.n = w.n; o.d = w.d; if (w.id) o.id = w.id; if (w.ns) o.ns = 1; }  /* (v4.42) a town the signs pass over keeps it at a junction (หินดาด at hd206) */ /* (v4.29) a town over a junction 0.3 km off */ if (w.dest) o.dest = true; if (w.id && !o.id) o.id = w.id; return; } } cor.wps.push(w); };
+    var RC78 = /^(y\d{4}x\d\d[ab]|v\d{1,4}[ab]|v\d{4}x\d\d[ab])/; // (v4.78 P78) a road's cut node (RC66): it never keeps a waypoint's place from a node of the network 0.3 km on (Prasat's ps214 on Hwy 24, 0.3 km past สร.2019's cut)
+    var addWp = function (w) { if (!w.dest) delete w.dest; if (!w.ns) delete w.ns; for (var q = 0; q < cor.wps.length; q++) { var o = cor.wps[q], dd = Math.abs(o.d - w.d); if (dd < 0.3 || (o.n === w.n && dd < 1)) { if (o.id && w.id && RC78.test(o.id) && !RC78.test(w.id) && NET.nodes[w.id] && !NET.nodes[w.id].mj) { if (/^แยก/.test(o.n) || !/^แยก/.test(w.n)) { o.n = w.n; o.d = w.d; } o.id = w.id; if (w.ns) o.ns = 1; if (w.dest) o.dest = true; return; } if (/^แยก/.test(o.n) && !/^แยก/.test(w.n)) { o.n = w.n; o.d = w.d; if (w.id) o.id = w.id; if (w.ns) o.ns = 1; }  /* (v4.42) a town the signs pass over keeps it at a junction (หินดาด at hd206) */ /* (v4.29) a town over a junction 0.3 km off */ if (w.dest) o.dest = true; if (w.id && !o.id) o.id = w.id; return; } } cor.wps.push(w); };
     var ends = function (s) { return s.fwd ? [s.e.from, s.e.to] : [s.e.to, s.e.from]; };
     segs.forEach(function (s, k) {
       var ft = ends(s), first = k === 0, lastSeg = k === segs.length - 1;
@@ -1205,7 +1206,7 @@
   // =====================================================================
   // core: route geometry, vehicle, grades, alerts, fuel, accidents
   // =====================================================================
-  const APP_VERSION = "4.77.0";
+  const APP_VERSION = "4.78.0";
   const PREVIEW = !!window.RT_PREVIEW; // web preview inside claude.ai: no GPS, no install
   const $ = id => document.getElementById(id);
 
