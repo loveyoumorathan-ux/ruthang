@@ -1,10 +1,10 @@
 /* รู้ทาง 304 · keeps the whole app on the phone so it works with no signal in the mountains */
-const CACHE = "rt304-4.76.0-78bda5ef13";
+const CACHE = "rt304-4.77.0-1e6f447ef8";
 const ASSETS = [
   "./index.html",
-  "./app.css?v=4.76.0",
-  "./data.js?v=4.76.0",
-  "./app.js?v=4.76.0",
+  "./app.css?v=4.77.0",
+  "./data.js?v=4.77.0",
+  "./app.js?v=4.77.0",
   "./manifest.webmanifest",
   "./fonts/chakra-petch-latin-500-normal.woff2",
   "./fonts/chakra-petch-latin-600-normal.woff2",

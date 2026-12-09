@@ -425,7 +425,7 @@
   // Generic: every joint out of the section the truck is on at that node, and every other section that meets the node with no joint (the
   // network's plan() goes that way already), so a joint or a section added to the data shows with no change here. Not at a junction where
   // the route turns itself (it uses a joint, or its road number changes there): the route's own way is the one to follow
-  var RC66 = /^(y\d{4}x\d\d[ab]|v\d{1,4}[ab])/; // (v4.67: and a numbered road's cut, v<road>a/b) // (v4.66) a node where a rural road cuts a road: the walks below go on through it uncounted
+  var RC66 = /^(y\d{4}x\d\d[ab]|v\d{1,4}[ab]|v\d{4}x\d\d[ab])/; // (v4.77: and its cuts, v<road>x<NN>a/b) // (v4.67: and a numbered road's cut, v<road>a/b) // (v4.66) a node where a rural road cuts a road: the walks below go on through it uncounted
   var BR_CAP = 220; // km: the farthest name on a branch (Khon Kaen -> Hwy 12: ชุมแพ · หล่มสัก 198 km)
   var refAt = function (e, x) { var rs = e.roads || []; for (var q = 0; q < rs.length; q++) if (x >= rs[q].d0 - 1e-6 && x <= rs[q].d1 + 1e-6) return rs[q].ref; return rs.length ? rs[0].ref : ""; };
   var townOf = function (id) { var n = NET.nodes[id]; return !n || n.dest === false || /^แยก/.test(n.n) ? null : n.n; };
@@ -1205,7 +1205,7 @@
   // =====================================================================
   // core: route geometry, vehicle, grades, alerts, fuel, accidents
   // =====================================================================
-  const APP_VERSION = "4.76.0";
+  const APP_VERSION = "4.77.0";
   const PREVIEW = !!window.RT_PREVIEW; // web preview inside claude.ai: no GPS, no install
   const $ = id => document.getElementById(id);
 
@@ -2534,7 +2534,7 @@
       // (v4.22 draft, line 3 round 18, P77) at least 30 m into the bend (it was 10): K6 d 32.6 going to Surin, a light 5-12 m into a bend R 185
       // 40° after 600 m of straight road (0.9°) — seen from far off — warned on one of the three Ubon routes only (the bend's start 7 m apart by
       // the rounding of the pieces); Hwy 23 km 45.2 (78-81 m into R 111 88°) as before. Every light of every route both ways: no other one in 10-30 m
-      const inB = CURVES.find(c => !c.jn && c.defl >= 30 && c.R <= 300 && c.t0 < ts - 0.03 && c.t1 > ts - 0.03);
+      const inB = CURVES.find(c => !c.jn && c.defl >= 30 && c.R <= 300 && c.t0 < ts - 0.025 + 1e-6 && c.t1 > ts - 0.03); // (v4.77: at least 30 m, the start on CURVES' 10 m grid — 5 m)
       if (turn < SIG_TURN && !inB) return;
       // v4.3 (line 3 round 4): ready to stop from the speed it comes in at (0.9 km → about 400 m at 80), and heard before the bend begins
       let kb = far; for (let k = Math.max(0.05, k0); k < far; k += 0.025) if (tb(k) >= turn - 2) { kb = k; break; }
